@@ -1,0 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import "tailwindcss";
+
+html {
+    scroll-behavior: smooth;
+}
+
+@theme {
+    --color-primary: #20A667; /* CTAs, links, icons */
+    --color-primary-dark: #178050; /* Hover state */
+    --color-primary-subtle: #E8F8F1; /* Tag bg, tinted fill */
+    --color-secondary: #1F1F1F; /*Nav, dark sections */
+    --color-secondary-light: #3D3D3D; /* Body text */
+    --color-text-muted: #6B6B6B; /* Captions, metadata */
+    --color-accent: #D4972A; /* Price, highlight, badge */
+    --color-accent-light: #F2C55C; /* Stars, icons on dark */
+    --color-surface: #FAFAF8; /* Page background */
+    --color-surface-raised: #F4F3EF; /* Cards, panels */
+    --color-border: #E0DDD4; /* Card borders, dividers */
+    --color-surface-dark: #0f0f0e; /*Footer, dark sections */
+}
+
+.hero {
+    background-image: url("/assets/bg.jpg");
+    background-size: cover;
+    background-position: center;
+}
+
+.poppins {
+  font-family: "Poppins", sans-serif;
+}
+
+.inter {
+    font-family: "Inter", sans-serif;
+}
+
+.font-mono {
+    font-family: "DM Mono", monospace;
+}
+
+.font-sans {
+    font-family: "DM Sans", sans-serif;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@layer utilities {
+    .animate-fade-in {
+        animation: fadeIn 0.5s ease-in-out;
+    }
+}

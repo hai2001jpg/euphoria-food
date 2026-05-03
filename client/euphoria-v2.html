@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euphoria — Vietnamese Bistro Košice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100;0,9..144,300;0,9..144,400;0,9..144,700;1,9..144,100;1,9..144,300;1,9..144,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #20A667;
+  --green-dark: #178050;
+  --green-deep: #0E5C39;
+  --green-subtle: #E8F8F1;
+  --ink: #1F1F1F;
+  --ink-light: #3D3D3D;
+  --muted: #6B6B6B;
+  --gold: #D4972A;
+  --gold-light: #F2C55C;
+  --surface: #FAFAF8;
+  --surface-raised: #F4F3EF;
+  --border: #E0DDD4;
+  --surface-dark: #2C2B28;
+  --surface-darker: #1A1917;
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Syne', system-ui, sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--ink);
+  color: var(--surface);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.35;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem 3.5rem;
+  transition: background 0.5s;
+}
+nav.scrolled {
+  background: rgba(31,31,31,0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(32,166,103,0.12);
+}
+.nav-logo {
+  font-family: var(--sans);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--surface);
+  text-decoration: none;
+}
+.nav-logo em { color: var(--green); font-style: normal; }
+.nav-links {
+  display: flex; gap: 2.5rem; list-style: none;
+}
+.nav-links a {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(250,250,248,0.55);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--green); }
+.nav-reserve {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: 0.6rem 1.5rem;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s;
+}
+.nav-reserve:hover { background: var(--green); color: var(--ink); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 55% 45%;
+  position: relative;
+  overflow: hidden;
+}
+.hero-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 5rem 5rem 3.5rem;
+  z-index: 2;
+}
+.hero-scroll-hint {
+  position: absolute;
+  top: 50%;
+  left: 3.5rem;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: center;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(250,250,248,0.3);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hero-scroll-hint::before {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 1px;
+  background: rgba(32,166,103,0.4);
+}
+.hero-tag {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.hero-tag::before {
+  content: '';
+  display: block;
+  width: 1.8rem;
+  height: 2px;
+  background: var(--green);
+}
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(4rem, 7vw, 7rem);
+  font-weight: 100;
+  line-height: 0.95;
+  color: var(--surface);
+  margin-bottom: 2.5rem;
+  letter-spacing: -0.01em;
+}
+.hero-title strong {
+  font-weight: 700;
+  color: var(--green);
+  display: block;
+}
+.hero-title em {
+  font-style: italic;
+  color: rgba(250,250,248,0.45);
+}
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  margin-bottom: 3rem;
+}
+.hero-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.hero-meta-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hero-meta-val {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 300;
+  color: var(--surface);
+}
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.btn-fill {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: var(--green);
+  color: var(--ink);
+  padding: 1rem 2.5rem;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+  display: inline-block;
+}
+.btn-fill:hover { background: var(--green-dark); transform: translateY(-2px); }
+.btn-outline {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(250,250,248,0.5);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.2s;
+}
+.btn-outline:hover { color: var(--green); }
+.btn-outline svg { width: 14px; height: 14px; }
+
+.hero-right {
+  position: relative;
+  overflow: hidden;
+}
+.hero-img {
+  position: absolute;
+  inset: 0;
+  background: url('https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=1000&q=85') center/cover no-repeat;
+  opacity: 0.7;
+}
+.hero-img-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--ink) 0%, transparent 35%);
+}
+.hero-float-card {
+  position: absolute;
+  bottom: 3.5rem;
+  right: 2.5rem;
+  background: var(--surface-dark);
+  border: 1px solid rgba(32,166,103,0.2);
+  padding: 1.5rem 2rem;
+  min-width: 200px;
+}
+.hero-float-rating {
+  font-family: var(--serif);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.hero-float-stars {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 0.6rem;
+}
+.star {
+  width: 10px; height: 10px;
+  background: var(--gold);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.hero-float-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── BIG NUMBER COUNTER BAR ── */
+.stats-bar {
+  background: var(--green);
+  padding: 2.5rem 3.5rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background-color: var(--green-dark);
+}
+.stat-block {
+  background: var(--green);
+  padding: 1.5rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(31,31,31,0.6);
+}
+
+/* ── MARQUEE ── */
+.marquee-wrap {
+  background: var(--surface-darker);
+  overflow: hidden;
+  padding: 1rem 0;
+  border-top: 1px solid rgba(32,166,103,0.15);
+  border-bottom: 1px solid rgba(32,166,103,0.15);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+.marquee-item {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 300;
+  color: rgba(250,250,248,0.35);
+  padding: 0 2.5rem;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+}
+.marquee-dot {
+  width: 5px; height: 5px;
+  background: var(--green);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ── ABOUT SECTION ── */
+.about {
+  background: var(--surface-darker);
+  padding: 8rem 3.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: center;
+}
+.about-left {}
+.about-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.about-eyebrow::before {
+  content: '';
+  width: 2rem;
+  height: 2px;
+  background: var(--green);
+}
+.about-heading {
+  font-family: var(--serif);
+  font-size: clamp(2.8rem, 4.5vw, 4.5rem);
+  font-weight: 100;
+  line-height: 1.05;
+  color: var(--surface);
+  margin-bottom: 2rem;
+}
+.about-heading em { font-style: italic; color: var(--green); }
+.about-body {
+  font-size: 0.95rem;
+  color: rgba(250,250,248,0.5);
+  line-height: 1.9;
+  max-width: 420px;
+  margin-bottom: 2.5rem;
+}
+.about-quote {
+  padding: 1.5rem 2rem;
+  border-left: 3px solid var(--green);
+  background: rgba(32,166,103,0.05);
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--surface);
+  line-height: 1.5;
+}
+.about-right {
+  position: relative;
+}
+.about-img-main {
+  width: 100%;
+  height: 460px;
+  background: url('https://images.unsplash.com/photo-1555126634-323283e090fa?w=700&q=80') center/cover;
+  position: relative;
+  z-index: 1;
+}
+.about-img-accent {
+  position: absolute;
+  bottom: -2.5rem;
+  left: -2.5rem;
+  width: 55%;
+  height: 200px;
+  background: url('https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=500&q=80') center/cover;
+  border: 4px solid var(--surface-darker);
+  z-index: 2;
+}
+.about-badge {
+  position: absolute;
+  top: -1.5rem;
+  right: -1.5rem;
+  width: 100px;
+  height: 100px;
+  background: var(--gold);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  border: 3px solid var(--surface-darker);
+}
+.about-badge-n {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+.about-badge-t {
+  font-size: 0.55rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(31,31,31,0.65);
+}
+
+/* ── PILLARS ── */
+.pillars {
+  background: var(--ink);
+  padding: 6rem 3.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border-top: 1px solid rgba(250,250,248,0.05);
+}
+.pillar {
+  padding: 3rem 3rem;
+  border-right: 1px solid rgba(250,250,248,0.06);
+  position: relative;
+  transition: background 0.3s;
+}
+.pillar:last-child { border-right: none; }
+.pillar:hover { background: rgba(32,166,103,0.04); }
+.pillar-num {
+  font-family: var(--serif);
+  font-size: 5rem;
+  font-weight: 100;
+  color: rgba(32,166,103,0.1);
+  line-height: 1;
+  margin-bottom: -1.5rem;
+}
+.pillar-line {
+  width: 2rem;
+  height: 2px;
+  background: var(--green);
+  margin-bottom: 1.2rem;
+}
+.pillar-title {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: var(--surface);
+  margin-bottom: 1rem;
+}
+.pillar-desc {
+  font-size: 0.88rem;
+  color: rgba(250,250,248,0.42);
+  line-height: 1.85;
+}
+
+/* ── MENU ── */
+.menu {
+  background: var(--surface-darker);
+  padding: 8rem 3.5rem;
+}
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 4rem;
+}
+.menu-heading-wrap {}
+.menu-heading {
+  font-family: var(--serif);
+  font-size: clamp(2.8rem, 4.5vw, 4.2rem);
+  font-weight: 100;
+  line-height: 1.05;
+  color: var(--surface);
+}
+.menu-heading em { font-style: italic; color: var(--green); }
+.menu-tabs {
+  display: flex;
+  gap: 0;
+  list-style: none;
+  border: 1px solid rgba(250,250,248,0.1);
+}
+.menu-tab {
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.7rem 1.4rem;
+  cursor: pointer;
+  color: rgba(250,250,248,0.4);
+  transition: all 0.2s;
+  border: none;
+  background: none;
+  border-right: 1px solid rgba(250,250,248,0.1);
+}
+.menu-tab:last-child { border-right: none; }
+.menu-tab.active { background: var(--green); color: var(--ink); }
+.menu-tab:hover:not(.active) { color: var(--surface); background: rgba(250,250,248,0.04); }
+
+.menu-grid { display: none; }
+.menu-grid.active {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid rgba(250,250,248,0.06);
+}
+.menu-card {
+  padding: 2.2rem 2.2rem 2rem;
+  border-right: 1px solid rgba(250,250,248,0.06);
+  border-bottom: 1px solid rgba(250,250,248,0.06);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.25s;
+  cursor: default;
+}
+.menu-card:hover { background: rgba(32,166,103,0.05); }
+.menu-card::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 0; height: 2px;
+  background: var(--green);
+  transition: width 0.35s;
+}
+.menu-card:hover::after { width: 100%; }
+.menu-card-badge {
+  position: absolute;
+  top: 1.5rem; right: 1.5rem;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.65rem;
+  background: rgba(32,166,103,0.12);
+  color: var(--green);
+  border: 1px solid rgba(32,166,103,0.25);
+}
+.menu-card-name {
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--surface);
+  margin-bottom: 0.6rem;
+  padding-right: 4rem;
+}
+.menu-card-desc {
+  font-size: 0.8rem;
+  color: rgba(250,250,248,0.38);
+  line-height: 1.75;
+  margin-bottom: 1.5rem;
+}
+.menu-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.menu-card-price {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--gold);
+}
+.menu-wolt {
+  text-align: center;
+  margin-top: 3.5rem;
+}
+.menu-wolt a {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--green);
+  padding: 1rem 2.8rem;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.2s;
+}
+.menu-wolt a:hover { background: var(--green-dark); }
+
+/* ── GALLERY ── */
+.gallery {
+  background: var(--ink);
+  padding: 7rem 3.5rem;
+}
+.gallery-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 2.5rem;
+}
+.gallery-heading {
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 3.5vw, 3.5rem);
+  font-weight: 100;
+  color: var(--surface);
+}
+.gallery-heading em { font-style: italic; color: var(--green); }
+.gallery-ig {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(250,250,248,0.35);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.2s;
+}
+.gallery-ig:hover { color: var(--green); }
+.gallery-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-rows: 260px 260px;
+  gap: 5px;
+}
+.g-cell { overflow: hidden; position: relative; }
+.g-cell:first-child { grid-row: span 2; }
+.g-cell img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease, opacity 0.3s;
+  filter: grayscale(15%);
+}
+.g-cell:hover img { transform: scale(1.05); opacity: 0.85; filter: grayscale(0%); }
+.g-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(31,31,31,0.2);
+  z-index: 1;
+  transition: background 0.3s;
+}
+.g-cell:hover::before { background: rgba(31,31,31,0); }
+
+/* ── INFO BAR ── */
+.infobar {
+  background: var(--green);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.infobar-item {
+  padding: 2.5rem 2.5rem;
+  border-right: 1px solid rgba(14,92,57,0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.infobar-item:last-child { border-right: none; }
+.infobar-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(31,31,31,0.5);
+}
+.infobar-val {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.infobar-val a { color: var(--ink); text-decoration: none; border-bottom: 1px solid rgba(31,31,31,0.25); }
+
+/* ── RESERVATION ── */
+.reservation {
+  background: var(--surface-darker);
+  padding: 8rem 3.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7rem;
+  align-items: start;
+}
+.res-left {}
+.res-eyebrow {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.res-eyebrow::before { content: ''; width: 2rem; height: 2px; background: var(--green); }
+.res-heading {
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 4vw, 4rem);
+  font-weight: 100;
+  color: var(--surface);
+  line-height: 1.05;
+  margin-bottom: 2.5rem;
+}
+.res-heading em { font-style: italic; color: var(--green); }
+
+.res-form { display: flex; flex-direction: column; gap: 0; }
+.frow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border-bottom: 1px solid rgba(250,250,248,0.07);
+}
+.frow.single { grid-template-columns: 1fr; }
+.fgroup {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 0;
+  border-right: 1px solid rgba(250,250,248,0.07);
+  padding-right: 2rem;
+  padding-left: 0;
+}
+.fgroup:last-child { border-right: none; padding-left: 2rem; padding-right: 0; }
+.frow.single .fgroup { border-right: none; padding-left: 0; }
+label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+input, select, textarea {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: var(--surface);
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  appearance: none;
+  transition: color 0.2s;
+}
+input::placeholder { color: rgba(250,250,248,0.2); }
+input:focus, select:focus, textarea:focus { color: var(--green); }
+select option { background: var(--surface-darker); color: var(--surface); }
+textarea { resize: none; min-height: 60px; line-height: 1.6; }
+.res-submit {
+  margin-top: 2rem;
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: var(--green);
+  color: var(--ink);
+  border: none;
+  padding: 1.1rem 3rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  align-self: flex-start;
+}
+.res-submit:hover { background: var(--green-dark); }
+.res-success {
+  display: none;
+  margin-top: 1.5rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--green);
+}
+
+.res-right { padding-top: 6rem; }
+.res-img {
+  width: 100%;
+  height: 300px;
+  background: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80') center/cover;
+  margin-bottom: 0;
+  position: relative;
+}
+.res-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(32,166,103,0.1);
+}
+.res-details {
+  border: 1px solid rgba(250,250,248,0.07);
+  border-top: none;
+}
+.res-detail-row {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.4rem 1.8rem;
+  border-bottom: 1px solid rgba(250,250,248,0.05);
+  align-items: flex-start;
+}
+.res-detail-row:last-child { border-bottom: none; }
+.res-detail-icon {
+  width: 32px; height: 32px;
+  background: rgba(32,166,103,0.12);
+  border: 1px solid rgba(32,166,103,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.res-detail-lbl {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.2rem;
+}
+.res-detail-val {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 300;
+  color: var(--surface);
+}
+
+/* ── FOOTER ── */
+footer {
+  background: #0F0F0E;
+  padding: 5rem 3.5rem 2.5rem;
+  border-top: 1px solid rgba(32,166,103,0.15);
+}
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 4rem;
+  padding-bottom: 4rem;
+  border-bottom: 1px solid rgba(250,250,248,0.06);
+  margin-bottom: 2rem;
+}
+.footer-logo {
+  font-family: var(--sans);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--surface);
+  display: block;
+  margin-bottom: 1rem;
+}
+.footer-logo em { color: var(--green); font-style: normal; }
+.footer-tagline {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(250,250,248,0.3);
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+.footer-ig-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--green);
+  text-decoration: none;
+  border: 1px solid rgba(32,166,103,0.3);
+  padding: 0.6rem 1.2rem;
+  transition: background 0.2s;
+}
+.footer-ig-btn:hover { background: rgba(32,166,103,0.1); }
+.footer-col-title {
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1.4rem;
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 0.7rem; }
+.footer-col ul a {
+  font-size: 0.88rem;
+  color: rgba(250,250,248,0.4);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-col ul a:hover { color: var(--surface); }
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-copy { font-size: 0.75rem; color: rgba(250,250,248,0.2); }
+.footer-socials { display: flex; gap: 0.8rem; }
+.footer-social {
+  width: 34px; height: 34px;
+  border: 1px solid rgba(250,250,248,0.1);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(250,250,248,0.35);
+  text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+.footer-social:hover { border-color: var(--green); color: var(--green); }
+
+/* ── FADE ANIMATIONS ── */
+.fade { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.fade.d1 { transition-delay: 0.1s; }
+.fade.d2 { transition-delay: 0.2s; }
+.fade.d3 { transition-delay: 0.3s; }
+.fade.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">E<em>U</em>PHORIA</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#about">O nás</a></li>
+    <li><a href="#gallery">Galéria</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+  </ul>
+  <a href="#reservation" class="nav-reserve">Rezervácia</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-scroll-hint">Scrollovať</div>
+    <div class="hero-tag">Vietnamese Bistro — Košice</div>
+    <h1 class="hero-title">
+      Ázia<br>
+      <strong>na tanieri</strong><br>
+      <em>každý deň</em>
+    </h1>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Otváracie hodiny</span>
+        <span class="hero-meta-val">Po – Ne · 9:00–21:00</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Adresa</span>
+        <span class="hero-meta-val">Nám. Osloboditeľov 22</span>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-fill">Prehliadnuť menu</a>
+      <a href="#reservation" class="btn-outline">
+        <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="3" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M1 6h12" stroke="currentColor" stroke-width="1.2"/><path d="M4 1v3M10 1v3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        Rezervovať stôl
+      </a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img"></div>
+    <div class="hero-img-overlay"></div>
+    <div class="hero-float-card">
+      <div class="hero-float-rating">4.1</div>
+      <div class="hero-float-stars">
+        <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star" style="background: rgba(212,151,42,0.35);"></div>
+      </div>
+      <div class="hero-float-label">Google hodnotenie</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-block">
+    <div class="stat-num">40+</div>
+    <div class="stat-label">Jedál v menu</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-num">7×</div>
+    <div class="stat-label">Otvorené týždenne</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-num">4.1</div>
+    <div class="stat-label">Google rating</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-num">Wolt</div>
+    <div class="stat-label">Donáška domov</div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Phở Bò <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Bánh Mì <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Sushi Sety <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Jarné Závitky <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Udon <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Kokosové Kari <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Pad Thai <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Miso Polievka <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Tom Yum <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Phở Bò <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Bánh Mì <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Sushi Sety <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Jarné Závitky <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Udon <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Kokosové Kari <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Pad Thai <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Miso Polievka <div class="marquee-dot"></div></span>
+    <span class="marquee-item">Tom Yum <div class="marquee-dot"></div></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-left fade">
+    <div class="about-eyebrow">Naša filozofia</div>
+    <h2 class="about-heading">Tradícia<br>stretáva<br><em>modernosť</em></h2>
+    <p class="about-body">Euphoria je miesto, kde sa vietnamská kulinárska tradícia stretáva s moderným bistro konceptom. Každý deň pripravujeme jedlá z čerstvých surovín — od voňavých polievok phở cez chrumkavé jarné závitky až po starostlivo zostavené sushi sety.</p>
+    <blockquote class="about-quote">„Miesto, z ktorého odídete plní eufórie."</blockquote>
+  </div>
+  <div class="about-right fade d2">
+    <div class="about-img-main"></div>
+    <div class="about-img-accent"></div>
+    <div class="about-badge">
+      <div class="about-badge-n">4.1</div>
+      <div class="about-badge-t">Google</div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<div class="pillars">
+  <div class="pillar fade">
+    <div class="pillar-num">01</div>
+    <div class="pillar-line"></div>
+    <div class="pillar-title">Autentická kuchyňa</div>
+    <p class="pillar-desc">Recepty odovzdávané generáciami, pripravované s úctou k pôvodnému vietnamskému remeslu a chuti.</p>
+  </div>
+  <div class="pillar fade d1">
+    <div class="pillar-num">02</div>
+    <div class="pillar-line"></div>
+    <div class="pillar-title">Čerstvé suroviny</div>
+    <p class="pillar-desc">Každý deň vyberáme tie najkvalitnejšie ingrediencie, aby každý tanier bol výnimočným zážitkom pre vaše zmysly.</p>
+  </div>
+  <div class="pillar fade d2">
+    <div class="pillar-num">03</div>
+    <div class="pillar-line"></div>
+    <div class="pillar-title">Rozvoz & donáška</div>
+    <p class="pillar-desc">Vychutnajte si naše jedlá pohodlne doma cez Wolt alebo si ich vyzdvihnite priamo u nás na Námestí Osloboditeľov.</p>
+  </div>
+</div>
+
+<!-- MENU -->
+<section class="menu" id="menu">
+  <div class="menu-header fade">
+    <div class="menu-heading-wrap">
+      <div style="font-size:0.65rem;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:var(--green);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.8rem;"><span style="display:block;width:2rem;height:2px;background:var(--green);"></span>Čo ponúkame</div>
+      <h2 class="menu-heading">Naše <em>menu</em></h2>
+    </div>
+    <div class="menu-tabs">
+      <button class="menu-tab active" data-tab="polievky">Polievky</button>
+      <button class="menu-tab" data-tab="hlavne">Hlavné</button>
+      <button class="menu-tab" data-tab="sushi">Sushi</button>
+      <button class="menu-tab" data-tab="zavitky">Závitky</button>
+    </div>
+  </div>
+
+  <div class="menu-grid active" id="tab-polievky">
+    <div class="menu-card"><span class="menu-card-badge">Signature</span><div class="menu-card-name">Phở Bò</div><p class="menu-card-desc">Hovädzia polievka s ryžovými rezancami, klíčkami, čerstvými bylinkami a chilli.</p><div class="menu-card-footer"><span class="menu-card-price">od 8,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Phở Gà</div><p class="menu-card-desc">Kurací vývar s ryžovými rezancami, zelenou cibuľkou a aromatickými koreninami.</p><div class="menu-card-footer"><span class="menu-card-price">od 8,00 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Obľúbené</span><div class="menu-card-name">Kokosové Kari</div><p class="menu-card-desc">Krémové kari s kokosovým mliekom, zeleninou a vaším výberom proteínu.</p><div class="menu-card-footer"><span class="menu-card-price">od 9,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Miso Polievka</div><p class="menu-card-desc">Japonská miso polievka s tofu, wakame riasami a zelenou cibuľkou.</p><div class="menu-card-footer"><span class="menu-card-price">3,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Tom Yum</div><p class="menu-card-desc">Thajská pikantná polievka s krevetami, citronelou a kafírovou limetkou.</p><div class="menu-card-footer"><span class="menu-card-price">od 9,00 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Udon Polievka</div><p class="menu-card-desc">Japonské hrubé rezance v bohatom vývare so zeleninou a vybraným mäsom.</p><div class="menu-card-footer"><span class="menu-card-price">od 9,50 €</span></div></div>
+  </div>
+
+  <div class="menu-grid" id="tab-hlavne">
+    <div class="menu-card"><span class="menu-card-badge">Bestseller</span><div class="menu-card-name">Pad Thai</div><p class="menu-card-desc">Wok rezance s vajíčkom, arašidmi, klíčkami a tamarindovou omáčkou.</p><div class="menu-card-footer"><span class="menu-card-price">od 10,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Orange Chicken</div><p class="menu-card-desc">Chrumkavé kuracie kúsky v sladkokyslej pomarančovej glazúre so steakom ryže.</p><div class="menu-card-footer"><span class="menu-card-price">od 11,00 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Premium</span><div class="menu-card-name">Kačacie Kari</div><p class="menu-card-desc">Kačacie mäso dusené v kokosovom kari s porrom, hubami a brokolicou.</p><div class="menu-card-footer"><span class="menu-card-price">od 13,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Krevetové Kari</div><p class="menu-card-desc">Čerstvé krevety v červenom kari s kokosovým mliekom a ryžou jazmínovou.</p><div class="menu-card-footer"><span class="menu-card-price">od 13,00 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Veggie</span><div class="menu-card-name">Tofu Bowl</div><p class="menu-card-desc">Grilované tofu, quinoa, zelenina a sezamová omáčka. Vegetariánska voľba.</p><div class="menu-card-footer"><span class="menu-card-price">od 9,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Bánh Mì</div><p class="menu-card-desc">Chrumkavá francúzska bageta s vietnamskou náplňou, zeleninou a koriandrovou omáčkou.</p><div class="menu-card-footer"><span class="menu-card-price">od 7,50 €</span></div></div>
+  </div>
+
+  <div class="menu-grid" id="tab-sushi">
+    <div class="menu-card"><span class="menu-card-badge">Signature</span><div class="menu-card-name">Sushi Set Euphoria</div><p class="menu-card-desc">Výber 16 kusov sushi – losos, tuniak, krevety a avokádo.</p><div class="menu-card-footer"><span class="menu-card-price">od 18,00 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Losos Nigiri (6 ks)</div><p class="menu-card-desc">Ručne formované nigiri s čerstvým lososom a wasabi.</p><div class="menu-card-footer"><span class="menu-card-price">od 9,00 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Obľúbené</span><div class="menu-card-name">California Roll (8 ks)</div><p class="menu-card-desc">Krab, avokádo, uhorka, tobiko. Klasika v luxusnom prevedení.</p><div class="menu-card-footer"><span class="menu-card-price">od 10,00 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Spicy Tuna Roll (8 ks)</div><p class="menu-card-desc">Čerstvý tuniak, šriracha majonéza, uhorka, sezam.</p><div class="menu-card-footer"><span class="menu-card-price">od 11,00 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Maki Mix (12 ks)</div><p class="menu-card-desc">Výber makiček – losos, tuniak, zelenina. Ideálne pre dvoch.</p><div class="menu-card-footer"><span class="menu-card-price">od 12,00 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Custom</span><div class="menu-card-name">Narodeninový Set</div><p class="menu-card-desc">Sushi set na mieru. Vhodné na oslavy a špeciálne príležitosti.</p><div class="menu-card-footer"><span class="menu-card-price">na dopyt</span></div></div>
+  </div>
+
+  <div class="menu-grid" id="tab-zavitky">
+    <div class="menu-card"><span class="menu-card-badge">Klasika</span><div class="menu-card-name">Jarné Závitky (3 ks)</div><p class="menu-card-desc">Bravčové mäso, mrkva, kaleráb, huby, sklenené rezance, ryžový papier.</p><div class="menu-card-footer"><span class="menu-card-price">5,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Kuracie Závitky (3 ks)</div><p class="menu-card-desc">Kuracie mäso, zelenina, sklenené rezance, sójová omáčka.</p><div class="menu-card-footer"><span class="menu-card-price">5,50 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Premium</span><div class="menu-card-name">Krevetové Závitky (3 ks)</div><p class="menu-card-desc">Čerstvé krevety, zelenina, ryžový papier s sweet chilli omáčkou.</p><div class="menu-card-footer"><span class="menu-card-price">6,50 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Vegan</span><div class="menu-card-name">Veggie Závitky (3 ks)</div><p class="menu-card-desc">Tofu, zelenina, ryžové rezance. Vegánska možnosť.</p><div class="menu-card-footer"><span class="menu-card-price">5,00 €</span></div></div>
+    <div class="menu-card"><span class="menu-card-badge">Bestseller</span><div class="menu-card-name">Závitky Combo (6 ks)</div><p class="menu-card-desc">Výber 6 závitkov podľa vlastného výberu s dvomi druhy omáčok.</p><div class="menu-card-footer"><span class="menu-card-price">10,50 €</span></div></div>
+    <div class="menu-card"><div class="menu-card-name">Edamame</div><p class="menu-card-desc">Varená edamame so sójovou omáčkou a morskou soľou. Ideálne predjedlo.</p><div class="menu-card-footer"><span class="menu-card-price">3,50 €</span></div></div>
+  </div>
+
+  <div class="menu-wolt"><a href="https://wolt.com/en/svk/kosice/restaurant/euphoria-ke" target="_blank">Objednať cez Wolt</a></div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery" id="gallery">
+  <div class="gallery-header fade">
+    <h2 class="gallery-heading">Záblesky<br><em>Euphorie</em></h2>
+    <a href="https://www.instagram.com/euphoria.sk/" target="_blank" class="gallery-ig">@euphoria.sk ↗</a>
+  </div>
+  <div class="gallery-grid">
+    <div class="g-cell"><img src="https://images.unsplash.com/photo-1569050467447-ce54b3bbc37d?w=900&q=80" alt="Pho bowl"></div>
+    <div class="g-cell"><img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=600&q=80" alt="Sushi"></div>
+    <div class="g-cell"><img src="https://images.unsplash.com/photo-1617196034183-421b4040ed20?w=600&q=80" alt="Spring rolls"></div>
+    <div class="g-cell"><img src="https://images.unsplash.com/photo-1562802378-063ec186a863?w=600&q=80" alt="Asian noodles"></div>
+    <div class="g-cell"><img src="https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=600&q=80" alt="Vietnamese food"></div>
+  </div>
+</section>
+
+<!-- INFO BAR -->
+<div class="infobar">
+  <div class="infobar-item">
+    <div class="infobar-label">Adresa</div>
+    <div class="infobar-val">Námestie Osloboditeľov 22<br>040 01 Košice</div>
+  </div>
+  <div class="infobar-item">
+    <div class="infobar-label">Otváracie hodiny</div>
+    <div class="infobar-val">Pondelok – Nedeľa<br>9:00 – 21:00</div>
+  </div>
+  <div class="infobar-item">
+    <div class="infobar-label">Telefón</div>
+    <div class="infobar-val"><a href="tel:+421949199001">+421 949 199 001</a></div>
+  </div>
+  <div class="infobar-item">
+    <div class="infobar-label">E-mail & Web</div>
+    <div class="infobar-val"><a href="mailto:euphoria.svk@gmail.com">euphoria.svk@gmail.com</a><br><a href="https://euphoria-food.sk" target="_blank">euphoria-food.sk</a></div>
+  </div>
+</div>
+
+<!-- RESERVATION -->
+<section class="reservation" id="reservation">
+  <div class="res-left fade">
+    <div class="res-eyebrow">Rezervácia</div>
+    <h2 class="res-heading">Zabezpečte<br>si <em>váš stôl</em></h2>
+    <form class="res-form" onsubmit="handleRes(event)">
+      <div class="frow">
+        <div class="fgroup">
+          <label>Meno</label>
+          <input type="text" placeholder="Ján" required>
+        </div>
+        <div class="fgroup">
+          <label>Priezvisko</label>
+          <input type="text" placeholder="Novák" required>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fgroup">
+          <label>Telefón</label>
+          <input type="tel" placeholder="+421 9xx xxx xxx" required>
+        </div>
+        <div class="fgroup">
+          <label>E-mail</label>
+          <input type="email" placeholder="jan@email.sk" required>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fgroup">
+          <label>Dátum</label>
+          <input type="date" required>
+        </div>
+        <div class="fgroup">
+          <label>Čas</label>
+          <select required>
+            <option value="">Vyberte čas</option>
+            <option>11:00</option><option>11:30</option><option>12:00</option>
+            <option>12:30</option><option>13:00</option><option>13:30</option>
+            <option>14:00</option><option>17:00</option><option>17:30</option>
+            <option>18:00</option><option>18:30</option><option>19:00</option>
+            <option>19:30</option><option>20:00</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fgroup">
+          <label>Počet hostí</label>
+          <select required>
+            <option value="">Počet</option>
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6+</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>Poznámka</label>
+          <input type="text" placeholder="Alergie, špeciálne požiadavky…">
+        </div>
+      </div>
+      <button type="submit" class="res-submit">Odoslať rezerváciu</button>
+      <div class="res-success" id="res-ok">Ďakujeme! Potvrdenie vám zašleme na e-mail.</div>
+    </form>
+  </div>
+  <div class="res-right fade d2">
+    <div class="res-img"></div>
+    <div class="res-details">
+      <div class="res-detail-row">
+        <div class="res-detail-icon">📍</div>
+        <div><div class="res-detail-lbl">Kde nás nájdete</div><div class="res-detail-val">Námestie Osloboditeľov 22, Košice</div></div>
+      </div>
+      <div class="res-detail-row">
+        <div class="res-detail-icon">🕐</div>
+        <div><div class="res-detail-lbl">Otváracie hodiny</div><div class="res-detail-val">Každý deň 9:00 – 21:00</div></div>
+      </div>
+      <div class="res-detail-row">
+        <div class="res-detail-icon">📞</div>
+        <div><div class="res-detail-lbl">Priame rezervácie</div><div class="res-detail-val">+421 949 199 001</div></div>
+      </div>
+      <div class="res-detail-row">
+        <div class="res-detail-icon">🚇</div>
+        <div><div class="res-detail-lbl">Doprava</div><div class="res-detail-val">Centrum Košíc, MHD v blízkosti</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-top">
+    <div>
+      <a href="#" class="footer-logo">E<em>U</em>PHORIA</a>
+      <p class="footer-tagline">Miesto, z ktorého<br>odídete plní eufórie.</p>
+      <a href="https://www.instagram.com/euphoria.sk/" target="_blank" class="footer-ig-btn">↗ @euphoria.sk</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Navigácia</div>
+      <ul>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#about">O nás</a></li>
+        <li><a href="#gallery">Galéria</a></li>
+        <li><a href="#reservation">Rezervácia</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Objednávka</div>
+      <ul>
+        <li><a href="https://wolt.com/en/svk/kosice/restaurant/euphoria-ke" target="_blank">Wolt</a></li>
+        <li><a href="https://euphoria-food.sk" target="_blank">euphoria-food.sk</a></li>
+        <li><a href="tel:+421949199001">Telefonicky</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Sledujte nás</div>
+      <ul>
+        <li><a href="https://www.instagram.com/euphoria.sk/" target="_blank">Instagram</a></li>
+        <li><a href="https://www.facebook.com/euphoriafoodsk/" target="_blank">Facebook</a></li>
+        <li><a href="mailto:euphoria.svk@gmail.com">E-mail</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Euphoria Vietnamese Bistro, Košice.</p>
+    <div class="footer-socials">
+      <a href="https://www.instagram.com/euphoria.sk/" target="_blank" class="footer-social">IG</a>
+      <a href="https://www.facebook.com/euphoriafoodsk/" target="_blank" class="footer-social">FB</a>
+      <a href="mailto:euphoria.svk@gmail.com" class="footer-social">@</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60));
+
+document.querySelectorAll('.menu-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.menu-tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.menu-grid').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-' + t.dataset.tab).classList.add('active');
+  });
+});
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade').forEach(el => obs.observe(el));
+
+function handleRes(e) {
+  e.preventDefault();
+  const ok = document.getElementById('res-ok');
+  ok.style.display = 'block';
+  e.target.reset();
+  setTimeout(() => ok.style.display = 'none', 5000);
+}
+</script>
+</body>
+</html>
