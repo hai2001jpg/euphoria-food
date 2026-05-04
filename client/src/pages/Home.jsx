@@ -1,6 +1,7 @@
 import Button from "@/components/ui/Button";
 import Menu from "@/pages/Menu";
 import Stats from "@/layout/Stats";
+import { Link } from "react-router-dom";
 
 const Home = () => {
     return (
@@ -21,7 +22,7 @@ const Home = () => {
                         CHUŤ VIETNAMU PRIAMO V SRDCI KOŠÍC.
                     </h1>
                     <p className="inter text-lg text-white/70 text-pretty w-full sm:max-w-3xl">
-                        Objavte autentické vietnamské chute s moderným nádychom v našom útulnom bistre v srdci Košíc. 
+                        Objavte autentické vietnamské chute s moderným nádychom v našom útulnom bistre v srdci Košíc.
                         Vychutnajte si čerstvé jedlá, ktoré prinášajú pravú chuť Vietnamu na Slovensko.
                     </p>
                     <div className="flex flex-row gap-8 mt-4">
@@ -37,16 +38,14 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <Button text="Prejsť na menu"
-                            icon=""
-                            className="bg-primary text-white text-lg font-sans px-6 py-3 mt-4 w-fit
-                            hover:bg-primary-dark transition duration-300 cursor-pointer" 
-                    />
+                    <Link to="/menu" className="bg-primary text-white text-lg font-sans px-6 py-3 mt-4 w-fit
+                            hover:bg-primary-dark transition duration-300 cursor-pointer"
+                    >Prejsť na menu</Link>
                 </div>
             </section>
             <Stats />
             <Menu />
-            
+
         </main>
     )
 }

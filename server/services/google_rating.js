@@ -37,7 +37,7 @@ const getDateKey = () =>
     }).format(new Date());
 
 const getRatingsDocument = () =>
-    getFirestore(FIRESTORE_DATABASE_ID)
+    getFirestore("euphoria-db")
         .collection(RATINGS_COLLECTION)
         .doc(EUPHORIA_RATING_DOC_ID);
 

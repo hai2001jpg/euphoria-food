@@ -81,7 +81,7 @@ const Footer = () => {
             className="bg-surface-dark px-5 py-14 text-surface border-t border-primary/15 sm:px-8 lg:px-14 lg:py-20"
         >
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-10">
-                <div className="grid gap-10 border-b border-white/6 pb-10 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] xl:gap-16 xl:pb-16">
+                <div className="grid gap-10 justify-center border-b border-white/6 pb-10 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] xl:gap-16 xl:pb-16">
                     <div className="max-w-sm">
                         <button
                             type="button"
@@ -90,19 +90,6 @@ const Footer = () => {
                         >
                             <img src="assets/euphoria-logo.png"></img>
                         </button>
-                        <a
-                            href="https://www.instagram.com/euphoria.sk/"
-                            {...externalLinkProps}
-                            className="inline-flex items-center justify-center gap-2 border border-primary/30 px-5 py-3 text-xs font-semibold tracking-[0.14em] text-primary uppercase transition-colors duration-200 hover:bg-primary/10"
-                        >
-                            <span>@euphoria.sk</span>
-                            <span aria-hidden="true">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
-                                    <path fillRule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/>
-                                    <path fillRule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/>
-                                </svg>
-                            </span>
-                        </a>
                     </div>
 
                     <div>

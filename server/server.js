@@ -4,15 +4,14 @@ const cors = require("cors");
 const cron = require("node-cron");
 const admin = require("firebase-admin");
 const serviceAccount = require("./serviceAccountKey.json");
-const {
-  getStoredGoogleLocalRating,
-  saveGoogleLocalRating,
-  syncGoogleLocalRatingIfNeeded,
-} = require("./services/google_rating");
+const multer = require("multer");
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
 });
+
+const googleRatingRoutes = require("./routes/googleRating");
+const menuRoutes = require("./routes/menu");
 
 const app = express();
 app.use(cors());
@@ -22,46 +21,11 @@ app.get("/", (req, res) => {
   res.json({ ok: true, message: "Server is running" });
 });
 
-app.get("/api/google-rating", async (req, res) => {
-  try {
-    const data = await saveGoogleLocalRating();
+app.use("/api/google-rating", googleRatingRoutes);
+app.use("/api/menu", menuRoutes);
 
-    return res.json({
-      ok: true,
-      data,
-    });
-  } catch (error) {
-    const statusCode = error.message.includes("SERP_API_KEY") ? 500 : 502;
-
-    return res.status(statusCode).json({
-      ok: false,
-      message: error.message,
-    });
-  }
-});
-
-app.get("/api/google-rating/stored", async (req, res) => {
-  try {
-    const data = await getStoredGoogleLocalRating();
-
-    if (!data) {
-      return res.status(404).json({
-        ok: false,
-        message: "No stored rating was found in Firestore.",
-      });
-    }
-
-    return res.json({
-      ok: true,
-      data,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      ok: false,
-      message: error.message,
-    });
-  }
-});
+// CRON jobs
+const { saveGoogleLocalRating, syncGoogleLocalRatingIfNeeded } = require("./services/google_rating");
 
 cron.schedule(
   "0 3 * * *", // start cron job every day at 3 AM
