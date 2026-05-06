@@ -4,7 +4,7 @@ import {
 
 import { auth } from "@/lib/firebase";
 
-async function login(email, password) {
+export async function login(email, password) {
 
     const userCredential =
         await signInWithEmailAndPassword(

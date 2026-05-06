@@ -38,7 +38,7 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <Link to="/menu" className="bg-primary text-white text-lg font-sans px-6 py-3 mt-4 w-fit
+                    <Link to="#menu" className="bg-primary text-white text-lg font-sans px-6 py-3 mt-4 w-fit
                             hover:bg-primary-dark transition duration-300 cursor-pointer"
                     >Prejsť na menu</Link>
                 </div>

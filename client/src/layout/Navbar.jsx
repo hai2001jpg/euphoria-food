@@ -2,16 +2,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { navItems } from "@/lib/utils";
 
-const languageOptions = ["sk", "en"];
-
 const linkBaseClass =
     "font-sans text-white transition-colors duration-200 hover:text-white/75";
 
 const Navbar = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isNavbarHidden, setIsNavbarHidden] = useState(false);
-    const [lastScrollY, setLastScrollY] = useState(0);
-    const [language, setLanguage] = useState("sk");
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const location = useLocation();
     const navigate = useNavigate();
@@ -33,8 +29,6 @@ const Navbar = () => {
                     setIsNavbarHidden(true);
                 }
             }, 2000);
-
-            setLastScrollY(currentScrollY);
         };
 
         window.addEventListener("scroll", handleScroll);
@@ -128,39 +122,15 @@ const Navbar = () => {
                     key={item.hash}
                     type="button"
                     onClick={() => handleNavigation(item.hash)}
-                    className={`cursor-pointer ${
-                        mobile
-                            ? `text-left text-5xl poppins ${isActive ? "text-primary" : "text-white"}`
-                            : `${linkBaseClass} ${isActive ? "text-primary" : "text-white"}`
-                    }`}
+                    className={`cursor-pointer ${mobile
+                        ? `text-left text-5xl poppins ${isActive ? "text-primary" : "text-white"}`
+                        : `${linkBaseClass} ${isActive ? "text-primary" : "text-white"}`
+                        }`}
                 >
                     {item.label}
                 </button>
             );
         });
-
-    const renderLanguageSwitch = () => (
-        <div className="flex gap-2 rounded-4xl border border-white/20 bg-white/10 px-3 py-1 w-fit">
-            {languageOptions.map((option) => {
-                const isActive = language === option;
-
-                return (
-                    <button
-                        key={option}
-                        type="button"
-                        onClick={() => setLanguage(option)}
-                        className={`cursor-pointer rounded-4xl px-3 py-1 transition-all duration-200 ${
-                            isActive
-                                ? "bg-primary text-white"
-                                : "text-white/75 hover:text-white"
-                        }`}
-                    >
-                        {option.toUpperCase()}
-                    </button>
-                );
-            })}
-        </div>
-    );
 
     const navClasses = [
         "fixed inset-x-0 top-0 z-50 transition-all duration-300 p-4",
@@ -190,7 +160,7 @@ const Navbar = () => {
                     <div className="flex items-center gap-6 text-md">
                         {renderNavLinks()}
                     </div>
-                    {renderLanguageSwitch()}
+                    {/* {renderLanguageSwitch()} */}
                 </div>
 
                 <button type="button" className="relative flex h-10 w-10 items-center justify-center rounded-full 
@@ -205,28 +175,24 @@ const Navbar = () => {
                         {isMobileMenuOpen ? "Zavrieť navigáciu" : "Otvoriť navigáciu"}
                     </span>
                     <span
-                        className={`absolute h-0.5 w-5 rounded-full bg-white transition-all duration-300 ${
-                            isMobileMenuOpen ? "rotate-45" : "-translate-y-1.5"
-                        }`}
+                        className={`absolute h-0.5 w-5 rounded-full bg-white transition-all duration-300 ${isMobileMenuOpen ? "rotate-45" : "-translate-y-1.5"
+                            }`}
                     />
                     <span
-                        className={`absolute h-0.5 w-5 rounded-full bg-white transition-all duration-300 ${
-                            isMobileMenuOpen ? "opacity-0" : "opacity-100"
-                        }`}
+                        className={`absolute h-0.5 w-5 rounded-full bg-white transition-all duration-300 ${isMobileMenuOpen ? "opacity-0" : "opacity-100"
+                            }`}
                     />
                     <span
-                        className={`absolute h-0.5 w-5 rounded-full bg-white transition-all duration-300 ${
-                            isMobileMenuOpen ? "-rotate-45" : "translate-y-1.5"
-                        }`}
+                        className={`absolute h-0.5 w-5 rounded-full bg-white transition-all duration-300 ${isMobileMenuOpen ? "-rotate-45" : "translate-y-1.5"
+                            }`}
                     />
                 </button>
             </div>
 
             {/* mobile nav layout */}
             <div id="mobile-navigation"
-                className={`overflow-hidden transition-[max-height,opacity] duration-300 md:hidden ${
-                    isMobileMenuOpen ? "max-h-[calc(100vh-92px)] opacity-100" : "max-h-0 opacity-0"
-                }`}
+                className={`overflow-hidden transition-[max-height,opacity] duration-300 md:hidden ${isMobileMenuOpen ? "max-h-[calc(100vh-92px)] opacity-100" : "max-h-0 opacity-0"
+                    }`}
                 aria-hidden={!isMobileMenuOpen}
             >
                 <div className="flex min-h-[calc(100vh-92px)] flex-col justify-between px-[10%] pb-10 pt-6">
@@ -234,12 +200,12 @@ const Navbar = () => {
                         {renderNavLinks(true)}
                     </div>
 
-                    <div className="flex flex-col gap-4 border-t border-white/10 pt-6">
+                    {/* <div className="flex flex-col gap-4 border-t border-white/10 pt-6">
                         <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/50">
                             Jazyk
                         </p>
                         {renderLanguageSwitch()}
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </nav>

@@ -4,14 +4,21 @@ const cors = require("cors");
 const cron = require("node-cron");
 const admin = require("firebase-admin");
 const serviceAccount = require("./serviceAccountKey.json");
-const multer = require("multer");
 
-admin.initializeApp({
+const firebaseConfig = {
   credential: admin.credential.cert(serviceAccount),
-});
+};
+
+if (process.env.FIREBASE_STORAGE_BUCKET) {
+  firebaseConfig.storageBucket = process.env.FIREBASE_STORAGE_BUCKET;
+}
+
+admin.initializeApp(firebaseConfig);
 
 const googleRatingRoutes = require("./routes/googleRating");
 const menuRoutes = require("./routes/menu");
+const dailyMenuRoutes = require("./routes/dailyMenu");
+const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 app.use(cors());
@@ -23,6 +30,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/google-rating", googleRatingRoutes);
 app.use("/api/menu", menuRoutes);
+app.use("/api/daily-menu", dailyMenuRoutes);
+app.use(errorHandler);
 
 // CRON jobs
 const { saveGoogleLocalRating, syncGoogleLocalRatingIfNeeded } = require("./services/google_rating");

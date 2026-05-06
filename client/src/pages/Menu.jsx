@@ -1,98 +1,60 @@
-import ItemCard from "@/components/ui/ItemCard";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query"
 import DailyMenu from "@/layout/DailyMenu";
+import { featuredMenu, menuTabs } from "@/lib/featuredMenu";
+import { fetchMenuItems } from "@/lib/menuApi";
+import { compareMenuItemIds } from "@/lib/menuSort";
 
-const menuTabs = [
-    { key: "hlavne", label: "Hlavné" },
-    { key: "polievky", label: "Polievky" },
-    { key: "sushi", label: "Sushi" },
-];
+const MENU_ITEMS_PER_PAGE = 9;
 
-const featuredMenu = {
-    polievky: [
-        {
-            name: "Phở Bò",
-            description: "Hovädzia polievka s ryžovými rezancami, klíčkami, čerstvými bylinkami a chilli.",
-            price: "od 6,70 €",
-        },
-        {
-            name: "Phở Gà",
-            description: "Kurací vývar s ryžovými rezancami, zelenou cibuľkou a aromatickými koreninami.",
-            price: "od 6,20 €",
-        },
-        {
-            name: "Ostrokyslá polievka",
-            description: "Polievka s kuracím mäsom, hubami, rajčinami a vajíčkami.",
-            price: "od 3,50 €",
-        },
-        {
-            name: "Bambusová polievka",
-            description: "Polievka s ryžovými rezancami, bambusovými výhonkami, bravčovými mäsovými guličkami a hubami",
-            price: "3,50 €",
-        },
-        {
-            name: "Tom Yum",
-            description: "Thajská pikantná polievka s mäsom Vášho výberu, citronelou a kafírovou limetkou.",
-            price: "od 3,50 €",
-        },
-    ],
-    hlavne: [
-        {
-            name: "Pad Thai",
-            description: "Wok rezance s vajíčkom, arašidmi, klíčkami a tamarindovou omáčkou.",
-            price: "od 10,50 €",
-        },
-        {
-            name: "Orange Chicken",
-            description: "Chrumkavé kuracie kúsky v sladkokyslej pomarančovej glazúre.",
-            price: "od 11,00 €",
-        },
-        {
-            name: "Udon rezance",
-            description: "Silné udon rezance s mäsom Vášho výberu, zeleninou a pikantnou omáčkou.",
-            price: "od 13,50 €",
-        },
-        {
-            name: "Krevetové Kari",
-            description: "Čerstvé krevety v červenom kari s kokosovým mliekom a ryžou jazmínovou.",
-            price: "od 13,00 €",
-        },
-    ],
-    sushi: [
-        {
-            name: "Sushi Set Euphoria",
-            description: "Výber 16 kusov sushi – losos, tuniak, krevety a avokádo.",
-            price: "od 18,00 €",
-        },
-        {
-            name: "Losos Nigiri (6 ks)",
-            description: "Ručne formované nigiri s čerstvým lososom a wasabi.",
-            price: "od 9,00 €",
-        },
-        {
-            name: "California Roll (8 ks)",
-            description: "Krab, avokádo, uhorka, tobiko. Klasika v luxusnom prevedení.",
-            price: "od 10,00 €",
-        },
-        {
-            name: "Spicy Tuna Roll (8 ks)",
-            description: "Čerstvý tuniak, šriracha majonéza, uhorka, sezam.",
-            price: "od 11,00 €",
-        },
-        {
-            name: "Maki Mix (12 ks)",
-            description: "Výber makiček – losos, tuniak, zelenina. Ideálne pre dvoch.",
-            price: "od 12,00 €",
-        },
-    ],
-};
+function formatPrice(price) {
+    if (typeof price === "number") {
+        return `${price.toFixed(2).replace(".", ",")} €`;
+    }
+
+    return price;
+}
 
 function Menu() {
     const [activeTab, setActiveTab] = useState("hlavne");
+    const [currentPage, setCurrentPage] = useState(1);
+    const menuQuery = useQuery({
+        queryKey: ["menu"],
+        queryFn: fetchMenuItems,
+    });
 
+    const apiMenu = [...(menuQuery.data || [])].sort((firstItem, secondItem) => {
+        return compareMenuItemIds(firstItem.id, secondItem.id);
+    }).reduce((itemsByCategory, item) => {
+        if (!itemsByCategory[item.category]) {
+            itemsByCategory[item.category] = [];
+        }
 
-    return ( 
+        itemsByCategory[item.category].push(item);
+        return itemsByCategory;
+    }, {});
+
+    const visibleMenu = apiMenu[activeTab]?.length ? apiMenu : featuredMenu;
+    const activeMenuItems = visibleMenu[activeTab] || [];
+    const totalPages = Math.max(1, Math.ceil(activeMenuItems.length / MENU_ITEMS_PER_PAGE));
+    const currentMenuPage = Math.min(currentPage, totalPages);
+    const pageStartIndex = (currentMenuPage - 1) * MENU_ITEMS_PER_PAGE;
+    const paginatedMenuItems = activeMenuItems.slice(pageStartIndex, pageStartIndex + MENU_ITEMS_PER_PAGE);
+
+    const goToPreviousPage = () => {
+        setCurrentPage(Math.max(1, currentMenuPage - 1));
+    };
+
+    const goToNextPage = () => {
+        setCurrentPage(Math.min(totalPages, currentMenuPage + 1));
+    };
+
+    const handleTabChange = (tabKey) => {
+        setActiveTab(tabKey);
+        setCurrentPage(1);
+    };
+
+    return (
         <section id="menu" className="flex flex-col items-center gap-8 bg-secondary px-4 py-10 scroll-mt-28 sm:px-6 lg:px-25 lg:py-12.5">
             <DailyMenu />
             {/* full menu */}
@@ -117,14 +79,13 @@ function Menu() {
                             <button
                                 key={tab.key}
                                 type="button"
-                                onClick={() => setActiveTab(tab.key)}
-                                className={`px-5 py-3 font-sans text-[0.68rem] font-semibold tracking-[0.14em] uppercase transition cursor-pointer ${
-                                    index !== menuTabs.length - 1 ? "border-r border-white/10" : ""
-                                } ${
-                                    activeTab === tab.key
+                                onClick={() => handleTabChange(tab.key)}
+                                className={`px-5 py-3 font-sans text-[0.68rem] font-semibold tracking-[0.14em] uppercase transition 
+                                    cursor-pointer ${index !== menuTabs.length - 1 ? "border-r border-white/10" : ""
+                                    } ${activeTab === tab.key
                                         ? "bg-primary text-black"
                                         : "bg-transparent text-white/40 hover:bg-white/5 hover:text-white"
-                                }`}
+                                    }`}
                             >
                                 {tab.label}
                             </button>
@@ -134,11 +95,18 @@ function Menu() {
 
                 {/* menu items */}
                 <div className="grid grid-cols-1 overflow-hidden border border-white/6 sm:grid-cols-2 xl:grid-cols-3">
-                    {featuredMenu[activeTab].map((item) => (
+                    {paginatedMenuItems.map((item) => (
                         <article
-                            key={`${activeTab}-${item.name}`}
+                            key={`${activeTab}-${item.id || item.name}`}
                             className="flex min-h-64 flex-col border-b border-white/6 p-6 transition hover:bg-primary/5 sm:p-8 xl:border-r"
                         >
+                            {item.imageUrl && (
+                                <img
+                                    alt={item.name}
+                                    className="mb-6 aspect-[4/3] w-full object-cover"
+                                    src={item.imageUrl}
+                                />
+                            )}
                             <h3 className="poppins mb-3 text-[clamp(1.25rem,2vw,1.5rem)] text-white">
                                 {item.name}
                             </h3>
@@ -147,16 +115,68 @@ function Menu() {
                             </p>
                             <div className="mt-auto">
                                 <span className="poppins text-[clamp(1.05rem,1.8vw,1.25rem)] text-accent">
-                                    {item.price}
+                                    {formatPrice(item.price)}
                                 </span>
                             </div>
                         </article>
                     ))}
                 </div>
 
+                {totalPages > 1 && (
+                    <nav
+                        aria-label="Stránkovanie menu"
+                        className="flex flex-col items-center justify-between gap-4 border border-white/6 px-4 py-4 sm:flex-row sm:px-6"
+                    >
+                        <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-white/40">
+                            Strana {currentMenuPage} z {totalPages}
+                        </p>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                            <button
+                                type="button"
+                                onClick={goToPreviousPage}
+                                disabled={currentMenuPage === 1}
+                                className="border border-white/10 px-4 py-2 font-sans text-xs font-semibold tracking-[0.12em] uppercase 
+                                text-white transition hover:bg-white/5 disabled:cursor-not-allowed disabled:text-white/25 
+                                disabled:hover:bg-transparent"
+                            >
+                                Predchádzajúca
+                            </button>
+                            {Array.from({ length: totalPages }, (_, index) => {
+                                const page = index + 1;
+
+                                return (
+                                    <button
+                                        key={page}
+                                        type="button"
+                                        onClick={() => setCurrentPage(page)}
+                                        aria-current={currentMenuPage === page ? "page" : undefined}
+                                        className={`min-w-10 border px-3 py-2 font-sans text-xs font-semibold transition ${currentMenuPage === page
+                                            ? "border-primary bg-primary text-black"
+                                            : "border-white/10 text-white/50 hover:bg-white/5 hover:text-white"
+                                            }`}
+                                    >
+                                        {page}
+                                    </button>
+                                );
+                            })}
+                            {currentMenuPage < totalPages && (<button
+                                type="button"
+                                onClick={goToNextPage}
+                                disabled={currentMenuPage === totalPages}
+                                className="border border-white/10 px-4 py-2 font-sans text-xs font-semibold tracking-[0.12em] uppercase 
+                                text-white transition hover:bg-white/5 disabled:cursor-not-allowed disabled:text-white/25 
+                                disabled:hover:bg-transparent"
+                            >
+                                Ďalšia
+                            </button>)}
+
+                        </div>
+                    </nav>
+                )}
+
             </div>
         </section>
-     );
+    );
 }
 
 export default Menu;

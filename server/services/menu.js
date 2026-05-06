@@ -13,34 +13,71 @@ const getDb = () => getFirestore(
 
 const getBucket = () => admin.storage().bucket();
 
+function normalizeMenuItemId(id) {
+  return id === undefined || id === null ? "" : id.toString().trim();
+}
+
+function compareMenuItemIds(firstItem, secondItem) {
+  return normalizeMenuItemId(firstItem.id).localeCompare(
+    normalizeMenuItemId(secondItem.id),
+    "sk",
+    { numeric: true, sensitivity: "base" }
+  );
+}
+
+function normalizeFileName(fileName) {
+  return fileName
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "-")
+    .replace(/-+/g, "-");
+}
+
 /* Upload menu item image to Firebase Storage. */
 async function uploadMenuImage(file) {
   if (!file) {
     throw new Error("Image file is missing.");
   }
 
-  // Unique image filename
-  const fileName = `menu/${Date.now()}-${file.originalname}`;
-
-  // Storage file reference
+  const safeFileName = normalizeFileName(file.originalname);
+  const fileName = `menu/${Date.now()}-${safeFileName}`;
   const storageFile = getBucket().file(fileName);
 
-  // upload image buffer to Firebase Storage
   await storageFile.save(file.buffer, {
     metadata: {
       contentType: file.mimetype,
     },
   });
 
-  // Make image publicly accessible
   await storageFile.makePublic();
-  // Public image URL
+
   const imageUrl = `https://storage.googleapis.com/${getBucket().name}/${fileName}`;
 
   return {
     imageUrl,
     imagePath: fileName,
   };
+}
+
+async function deleteMenuImageFile(imagePath) {
+  if (!imagePath) {
+    return;
+  }
+
+  await getBucket().file(imagePath).delete();
+}
+
+async function replaceMenuItemImage(menuItem, file) {
+  const uploadedImage = await uploadMenuImage(file);
+
+  if (menuItem.imagePath) {
+    try {
+      await deleteMenuImageFile(menuItem.imagePath);
+    } catch (error) {
+      console.error("Failed to delete old menu image:", error.message);
+    }
+  }
+
+  return uploadedImage;
 }
 
 /* create new menu item */
@@ -61,7 +98,7 @@ async function createMenuItem(menuItemData) {
 
   // required field validation
   if (
-    id === undefined ||
+    !normalizeMenuItemId(id) ||
     !name ||
     !description ||
     price === undefined ||
@@ -72,7 +109,7 @@ async function createMenuItem(menuItemData) {
 
   // menu item object
   const menuItem = {
-    id,
+    id: normalizeMenuItemId(id),
     name,
     description,
     price,
@@ -85,7 +122,7 @@ async function createMenuItem(menuItemData) {
     timezone: TIMEZONE,
   };
   // save document into Firestore collection
-  await getDb().collection(MENU_COLLECTION).doc(id.toString()).set(menuItem);
+  await getDb().collection(MENU_COLLECTION).doc(menuItem.id).set(menuItem);
 
   return menuItem;
 }
@@ -93,19 +130,27 @@ async function createMenuItem(menuItemData) {
 /* get all menu items */
 async function getAllMenuItems() {
   // fetch entire collection
-  const snapshot = await getDb().collection(MENU_COLLECTION).orderBy("id").get();
+  const snapshot = await getDb().collection(MENU_COLLECTION).get();
 
   // convert Firestore docs to array
-  return snapshot.docs.map((doc) => ({
-    firestoreId: doc.id,
-    ...doc.data(),
-  }));
+  return snapshot.docs
+    .map((doc) => ({
+      firestoreId: doc.id,
+      ...doc.data(),
+    }))
+    .sort(compareMenuItemIds);
 }
 
 /* get single menu item by ID */
 async function getMenuItemById(id) {
+  const menuItemId = normalizeMenuItemId(id);
+
+  if (!menuItemId) {
+    return null;
+  }
+
   // Retrieve Firestore document
-  const doc = await getDb().collection(MENU_COLLECTION).doc(id.toString()).get();
+  const doc = await getDb().collection(MENU_COLLECTION).doc(menuItemId).get();
 
   if (!doc.exists) {
     return null;
@@ -119,21 +164,31 @@ async function getMenuItemById(id) {
 
 /* Update existing menu item. */
 async function updateMenuItem(id, updatedData) {
+  const menuItemId = normalizeMenuItemId(id);
+  const existingMenuItem = await getMenuItemById(id);
+
+  if (!existingMenuItem) {
+    throw new Error("Item not found.");
+  }
+
   // Update timestamp automatically
   updatedData.lastUpdated = admin.firestore.FieldValue.serverTimestamp();
   // add timezone metadata
   updatedData.timezone = TIMEZONE;
   // update Firestore document
-  await getDb().collection(MENU_COLLECTION).doc(id.toString()).update(updatedData);
+  await getDb().collection(MENU_COLLECTION).doc(menuItemId).update(updatedData);
+
+  return getMenuItemById(id);
 }
 
 /* delete item and its image */
 async function deleteMenuItem(id) {
+  const menuItemId = normalizeMenuItemId(id);
 
   // retrieve Firestore document
   const doc = await getDb()
     .collection(MENU_COLLECTION)
-    .doc(id.toString())
+    .doc(menuItemId)
     .get();
 
   if (!doc.exists) {
@@ -142,10 +197,9 @@ async function deleteMenuItem(id) {
 
   const data = doc.data();
 
-  // delete image from Firebase Storage
   if (data.imagePath) {
     try {
-      await getBucket().file(data.imagePath).delete();
+      await deleteMenuImageFile(data.imagePath);
     } catch (error) {
       console.error(
         "Failed to delete image from storage:",
@@ -155,7 +209,7 @@ async function deleteMenuItem(id) {
   }
 
   // delete Firestore document
-  await db.collection(MENU_COLLECTION).doc(id.toString()).delete();
+  await getDb().collection(MENU_COLLECTION).doc(menuItemId).delete();
 }
 
 module.exports = {
@@ -165,8 +219,10 @@ module.exports = {
 
   uploadMenuImage,
   createMenuItem,
+  deleteMenuImageFile,
   getAllMenuItems,
   getMenuItemById,
+  replaceMenuItemImage,
   updateMenuItem,
   deleteMenuItem,
 };
