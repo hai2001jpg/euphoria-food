@@ -17,6 +17,15 @@ function normalizeMenuItemId(id) {
   return id === undefined || id === null ? "" : id.toString().trim();
 }
 
+function normalizeSearchValue(value) {
+  return value
+    ?.toString()
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") || "";
+}
+
 function compareMenuItemIds(firstItem, secondItem) {
   return normalizeMenuItemId(firstItem.id).localeCompare(
     normalizeMenuItemId(secondItem.id),
@@ -128,9 +137,10 @@ async function createMenuItem(menuItemData) {
 }
 
 /* get all menu items */
-async function getAllMenuItems() {
+async function getAllMenuItems(searchTerm) {
   // fetch entire collection
   const snapshot = await getDb().collection(MENU_COLLECTION).get();
+  const normalizedSearchTerm = normalizeSearchValue(searchTerm);
 
   // convert Firestore docs to array
   return snapshot.docs
@@ -138,6 +148,13 @@ async function getAllMenuItems() {
       firestoreId: doc.id,
       ...doc.data(),
     }))
+    .filter((item) => {
+      if (!normalizedSearchTerm) {
+        return true;
+      }
+
+      return normalizeSearchValue(item.name).includes(normalizedSearchTerm);
+    })
     .sort(compareMenuItemIds);
 }
 

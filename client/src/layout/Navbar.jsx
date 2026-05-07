@@ -149,7 +149,7 @@ const Navbar = () => {
                     to="/"
                     onClick={(event) => {
                         event.preventDefault();
-                        handleNavigation("#hero");
+                        handleNavigation("");
                     }}
                     className="flex items-center"
                 >

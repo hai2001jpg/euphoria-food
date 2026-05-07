@@ -1,6 +1,15 @@
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchTodayDailyMenu } from "@/lib/dailyMenuApi";
+
+function isDailyMenuAvailable(date) {
+    const currentMinutes = date.getHours() * 60 + date.getMinutes();
+    const availableFromMinutes = 10 * 60 + 30; // 10:30 AM
+    const availableToMinutes = 14 * 60; // 14:00 PM
+
+    return currentMinutes >= availableFromMinutes && currentMinutes <= availableToMinutes;
+}
 
 function formatMenuPrice(item) {
     const dailyMenuPrice = Number(item.price);
@@ -59,6 +68,7 @@ function DailyMenuImage({ item }) {
 }
 
 function DailyMenu() {
+    const [currentTime, setCurrentTime] = useState(() => new Date());
     const dailyMenuQuery = useQuery({
         queryKey: ["daily-menu", "today"],
         queryFn: fetchTodayDailyMenu,
@@ -67,6 +77,18 @@ function DailyMenu() {
     const capitalizedToday = today.charAt(0).toUpperCase() + today.slice(1);
     const dailyMenuItems = dailyMenuQuery.data?.items || [];
     const showWeekendMessage = dailyMenuQuery.data && dailyMenuQuery.data.isWorkingDay === false;
+    const isDailyMenuActive = isDailyMenuAvailable(currentTime);
+    const dailyMenuStatus = isDailyMenuActive ? "AKTUÁLNE PLATNÉ" : "AKTUÁLNE NEDOSTUPNÉ";
+    const dailyMenuStatusColor = isDailyMenuActive ? "text-green-400" : "text-red-400";
+    const dailyMenuStatusDotColor = isDailyMenuActive ? "bg-green-400" : "bg-red-400";
+
+    useEffect(() => {
+        const intervalId = window.setInterval(() => {
+            setCurrentTime(new Date());
+        }, 30000);
+
+        return () => window.clearInterval(intervalId);
+    }, []);
 
     return (
         <section id="daily-menu" className="flex w-full flex-col gap-8">
@@ -82,9 +104,9 @@ function DailyMenu() {
                 </div>
 
                 <div className="flex flex-col gap-1 lg:items-end">
-                    <div className="flex items-center gap-2 font-sans text-[0.6rem] font-bold uppercase tracking-[0.2em] text-primary">
-                        <span className="h-1.5 w-1.5 animate-ping rounded-full bg-primary" />
-                        Platné dnes
+                    <div className={`flex items-center gap-2 font-sans text-[0.6rem] font-bold uppercase tracking-[0.2em] ${dailyMenuStatusColor}`}>
+                        <span className={`h-1.5 w-1.5 animate-ping rounded-full ${dailyMenuStatusDotColor}`} />
+                        {dailyMenuStatus}
                     </div>
                     {/* <p className="font-sans text-[0.6rem] font-medium uppercase tracking-[0.1em] text-white/30">
                         10:30 – 14:00 · Hlavné jedlo + príloha
@@ -170,9 +192,9 @@ function DailyMenu() {
             )}
 
             <div className="flex flex-col gap-3 border-t border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="font-sans text-[0.68rem] leading-6 text-white/25">
+                <p className="font-sans text-[11px] leading-6 text-white/25">
                     <strong className="font-semibold text-white/40">
-                        Denné menu</strong> platí iba počas obedňajších hodín.
+                        Denné menu</strong> platí iba počas obedňajších hodín <strong className="font-semibold text-white/40">10:30</strong> až <strong className="font-semibold text-white/40">14:00</strong>.
                 </p>
             </div>
         </section>

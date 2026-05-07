@@ -8,8 +8,22 @@ async function readJsonResponse(response) {
   return payload?.data;
 }
 
-export async function fetchMenuItems() {
-  const response = await fetch("/api/menu");
+export async function fetchMenuItem(id) {
+  const response = await fetch(`/api/menu/${encodeURIComponent(id)}`);
+  return readJsonResponse(response);
+}
+
+export async function fetchMenuItems({ search } = {}) {
+  const params = new URLSearchParams();
+  const searchTerm = search?.toString().trim();
+
+  if (searchTerm) {
+    params.set("search", searchTerm);
+  }
+
+  const queryString = params.toString();
+  const response = await fetch(`/api/menu${queryString ? `?${queryString}` : ""}`);
+
   return readJsonResponse(response);
 }
 

@@ -94,7 +94,7 @@ function buildUpdatePayload(body) {
 
 async function listMenuItems(req, res, next) {
   try {
-    const menuItems = await getAllMenuItems();
+    const menuItems = await getAllMenuItems(req.query.search);
 
     return res.json({
       ok: true,

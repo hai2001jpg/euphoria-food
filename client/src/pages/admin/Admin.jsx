@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { useDebounce } from "@/hooks/useDebounce";
 import { auth } from "@/lib/firebase";
 import {
   createMenuItem,
@@ -37,8 +38,11 @@ function Admin() {
   const [editingItemId, setEditingItemId] = useState(null);
   const [fileInputKey, setFileInputKey] = useState(0);
   const [itemPendingDelete, setItemPendingDelete] = useState(null);
+  const [menuSearchTerm, setMenuSearchTerm] = useState("");
   const [error, setError] = useState("");
   const isEditing = Boolean(editingItemId);
+  const debouncedMenuSearchTerm = useDebounce(menuSearchTerm, 350).trim();
+  const isMenuSearchActive = debouncedMenuSearchTerm.length > 0;
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -49,17 +53,31 @@ function Admin() {
     return unsubscribe;
   }, []);
 
-  const menuQuery = useQuery({
-    queryKey: ["menu"],
-    queryFn: fetchMenuItems,
+  const allMenuQuery = useQuery({
+    queryKey: ["menu", "admin", "all"],
+    queryFn: () => fetchMenuItems(),
     enabled: Boolean(user),
   });
+
+  const searchMenuQuery = useQuery({
+    queryKey: ["menu", "admin", "search", debouncedMenuSearchTerm],
+    queryFn: () => fetchMenuItems({ search: debouncedMenuSearchTerm }),
+    enabled: Boolean(user) && isMenuSearchActive,
+  });
+
+  const menuQuery = isMenuSearchActive ? searchMenuQuery : allMenuQuery;
 
   const sortedMenuItems = useMemo(() => {
     return [...(menuQuery.data || [])].sort((firstItem, secondItem) => {
       return compareMenuItemIds(firstItem.id, secondItem.id);
     });
   }, [menuQuery.data]);
+
+  const dailyMenuItems = useMemo(() => {
+    return [...(allMenuQuery.data || [])].sort((firstItem, secondItem) => {
+      return compareMenuItemIds(firstItem.id, secondItem.id);
+    });
+  }, [allMenuQuery.data]);
 
   const createMutation = useMutation({
     mutationFn: async () => {
@@ -161,6 +179,14 @@ function Admin() {
     setItemPendingDelete(item);
   };
 
+  const handleMenuSearchChange = (value) => {
+    setMenuSearchTerm(value);
+  };
+
+  const clearMenuSearch = () => {
+    setMenuSearchTerm("");
+  };
+
   const handleCancelDelete = () => {
     deleteMutation.reset();
     setItemPendingDelete(null);
@@ -218,7 +244,7 @@ function Admin() {
       <section className="mx-auto flex max-w-6xl flex-col gap-8">
         <AdminHeader email={user.email} onLogout={() => signOut(auth)} />
 
-        <DailyMenuEditor menuItems={sortedMenuItems} user={user} />
+        <DailyMenuEditor menuItems={dailyMenuItems} user={user} />
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,420px)_1fr]">
           <div ref={formSectionRef} className="scroll-mt-6 lg:sticky lg:top-6 lg:self-start">
@@ -239,9 +265,14 @@ function Admin() {
             isDeleting={deleteMutation.isPending}
             isSaving={isSaving}
             items={sortedMenuItems}
+            isSearchActive={isMenuSearchActive}
+            isSearchLoading={searchMenuQuery.isFetching || menuSearchTerm.trim() !== debouncedMenuSearchTerm}
             menuQuery={menuQuery}
             onDelete={handleRequestDelete}
             onEdit={handleEditItem}
+            onSearchChange={handleMenuSearchChange}
+            onSearchClear={clearMenuSearch}
+            searchTerm={menuSearchTerm}
           />
         </div>
       </section>
