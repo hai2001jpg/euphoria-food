@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query"
 import SearchBar from "@/components/ui/SearchBar";
 import DailyMenu from "@/layout/DailyMenu";
-import { featuredMenu, menuTabs } from "@/lib/featuredMenu";
+import { menuTabs } from "@/lib/featuredMenu";
 import { useDebounce } from "@/hooks/useDebounce";
 import { fetchMenuItems } from "@/lib/menuApi";
 import { compareMenuItemIds } from "@/lib/menuSort";
@@ -22,7 +22,7 @@ function Menu() {
     const [activeTab, setActiveTab] = useState("hlavne");
     const [currentPage, setCurrentPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState("");
-    const debouncedSearchTerm = useDebounce(searchTerm, 350).trim();
+    const debouncedSearchTerm = useDebounce(searchTerm, 300).trim();
     const isSearching = debouncedSearchTerm.length > 0;
     const menuQuery = useQuery({
         queryKey: ["menu", debouncedSearchTerm],
@@ -41,12 +41,13 @@ function Menu() {
         return itemsByCategory;
     }, {});
 
-    const visibleMenu = !isSearching && apiMenu[activeTab]?.length ? apiMenu : featuredMenu;
+    const visibleMenu = !isSearching && apiMenu[activeTab]?.length ? apiMenu : [];
     const activeMenuItems = isSearching ? apiMenuItems : visibleMenu[activeTab] || [];
     const totalPages = Math.max(1, Math.ceil(activeMenuItems.length / MENU_ITEMS_PER_PAGE));
     const currentMenuPage = Math.min(currentPage, totalPages);
     const pageStartIndex = (currentMenuPage - 1) * MENU_ITEMS_PER_PAGE;
     const paginatedMenuItems = activeMenuItems.slice(pageStartIndex, pageStartIndex + MENU_ITEMS_PER_PAGE);
+    const showMenuLoadingState = menuQuery.isLoading;
     const showEmptySearchState = isSearching && !menuQuery.isLoading && !menuQuery.isError && activeMenuItems.length === 0;
 
     const goToPreviousPage = () => {
@@ -132,7 +133,11 @@ function Menu() {
                 )}
 
                 {/* menu items */}
-                {showEmptySearchState ? (
+                {showMenuLoadingState ? (
+                    <div className="border border-white/6 px-6 py-10 text-center font-sans text-sm text-white/40">
+                        Načítavam menu...
+                    </div>
+                ) : showEmptySearchState ? (
                     <div className="border border-white/6 px-6 py-10 text-center font-sans text-sm text-white/40">
                         Nenašli sa žiadne položky podľa zadaného názvu.
                     </div>
@@ -146,7 +151,7 @@ function Menu() {
                                 {item.imageUrl && (
                                     <img
                                         alt={item.name}
-                                        className="mb-6 aspect-[4/3] w-full object-cover"
+                                        className="mb-6 aspect-4/3 w-full object-cover"
                                         src={item.imageUrl}
                                     />
                                 )}
@@ -166,7 +171,7 @@ function Menu() {
                     </div>
                 )}
 
-                {!showEmptySearchState && totalPages > 1 && (
+                {!showMenuLoadingState && !showEmptySearchState && totalPages > 1 && (
                     <nav
                         aria-label="Stránkovanie menu"
                         className="flex flex-col items-center justify-between gap-4 border border-white/6 px-4 py-4 sm:flex-row sm:px-6"

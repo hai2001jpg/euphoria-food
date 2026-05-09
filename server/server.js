@@ -16,12 +16,15 @@ if (process.env.FIREBASE_STORAGE_BUCKET) {
 admin.initializeApp(firebaseConfig);
 
 const googleRatingRoutes = require("./routes/googleRating");
+const googleReviewsRoutes = require("./routes/google_reviews");
 const menuRoutes = require("./routes/menu");
 const dailyMenuRoutes = require("./routes/dailyMenu");
 const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || ["http://localhost:5173", "https://euphoria-food-ke.sk"],
+}));
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -29,12 +32,15 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/google-rating", googleRatingRoutes);
+app.use("/api/google-reviews", googleReviewsRoutes);
 app.use("/api/menu", menuRoutes);
 app.use("/api/daily-menu", dailyMenuRoutes);
 app.use(errorHandler);
 
 // CRON jobs
 const { saveGoogleLocalRating, syncGoogleLocalRatingIfNeeded } = require("./services/google_rating");
+const { saveGoogleMapsReviews, syncGoogleMapsReviewsIfNeeded } = require("./services/google_reviews");
+const TIMEZONE = "Europe/Bratislava";
 
 cron.schedule(
   "0 3 * * *", // start cron job every day at 3 AM
@@ -49,7 +55,24 @@ cron.schedule(
     }
   },
   {
-    timezone: "Europe/Bratislava",
+    timezone: TIMEZONE,
+  }
+);
+
+cron.schedule(
+  "15 3 * * *", // start cron job every day at 3:15 AM
+  async () => {
+    try {
+      const data = await saveGoogleMapsReviews();
+      console.log(
+        `[cron] Google Maps reviews synced successfully for ${data.syncDate}.`
+      );
+    } catch (error) {
+      console.error("[cron] Failed to sync Google Maps reviews:", error.message);
+    }
+  },
+  {
+    timezone: TIMEZONE,
   }
 );
 
@@ -62,6 +85,16 @@ syncGoogleLocalRatingIfNeeded()
   .catch((error) => {
     console.error("[startup] Failed to prepare Google rating:", error.message);
   });
+
+ syncGoogleMapsReviewsIfNeeded()
+  .then((data) => {
+    console.log(
+      `[startup] Google Maps reviews is ready for ${data.syncDate}.`
+    );
+  })
+  .catch((error) => {
+    console.error("[startup] Failed to prepare Google Maps reviews:", error.message);
+  }) 
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

@@ -44,7 +44,7 @@ function MenuItemDetail() {
                     <img
                         src={item.imageUrl}
                         alt={item.name}
-                        className="aspect-[4/3] w-full object-cover"
+                        className="aspect-4/3 w-full object-cover"
                     />
                 )}
 

@@ -16,7 +16,8 @@ router.get("/", async (req, res) => {
       data,
     });
   } catch (error) {
-    const statusCode = error.message.includes("SERP_API_KEY") ? 500 : 502;
+    const statusCode = error.statusCode
+      || (error.message.includes("SERP_API_KEY") ? 500 : 502);
 
     return res.status(statusCode).json({
       ok: false,

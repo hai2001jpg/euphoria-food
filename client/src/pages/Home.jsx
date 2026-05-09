@@ -2,6 +2,9 @@ import Button from "@/components/ui/Button";
 import Menu from "@/pages/Menu";
 import Stats from "@/layout/Stats";
 import { Link } from "react-router-dom";
+import Reviews from "./Reviews";
+import Gallery from "./Gallery";
+import Contact from "./Contact";
 
 const Home = () => {
     return (
@@ -38,14 +41,16 @@ const Home = () => {
                         </div>
                     </div>
 
-                    <Link to="#menu" className="bg-primary text-white text-lg font-sans px-6 py-3 mt-4 w-fit
-                            hover:bg-primary-dark transition duration-300 cursor-pointer"
+                    <Link to="#menu" className="bg-primary text-secondary text-lg font-sans px-6 py-3 mt-4 w-fit
+                            hover:bg-primary-dark transition duration-300 cursor-pointer uppercase"
                     >Prejsť na menu</Link>
                 </div>
             </section>
             <Stats />
             <Menu />
-
+            <Gallery />
+            <Reviews />
+            <Contact />
         </main>
     )
 }

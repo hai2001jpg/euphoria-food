@@ -6,7 +6,19 @@ const DEFAULT_LOCATION = "Kosice, Kosice Region, Slovakia";
 const FIRESTORE_DATABASE_ID = "euphoria-db";
 const RATINGS_COLLECTION = "ratings";
 const EUPHORIA_RATING_DOC_ID = "euphoria-bistro-google-local";
+const RATE_LIMITS_COLLECTION = "rateLimits";
+const GOOGLE_RATING_FETCH_LIMIT_DOC_ID = "google-rating-fetches";
+const GOOGLE_RATING_DAILY_FETCH_LIMIT = 5;
 const TIMEZONE = "Europe/Bratislava";
+
+class GoogleRatingDailyFetchLimitError extends Error {
+    constructor(dateKey) {
+        super(`Daily Google rating fetch limit exceeded for ${dateKey}.`);
+        this.name = "GoogleRatingDailyFetchLimitError";
+        this.statusCode = 429;
+        this.code = "GOOGLE_RATING_DAILY_FETCH_LIMIT_EXCEEDED";
+    }
+}
 
 const normalizeLocalResult = (localResult) => {
     if (!localResult) {
@@ -37,9 +49,51 @@ const getDateKey = () =>
     }).format(new Date());
 
 const getRatingsDocument = () =>
-    getFirestore("euphoria-db")
+    getFirestore(FIRESTORE_DATABASE_ID)
         .collection(RATINGS_COLLECTION)
         .doc(EUPHORIA_RATING_DOC_ID);
+
+const getFetchLimitDocument = () =>
+    getFirestore(FIRESTORE_DATABASE_ID)
+        .collection(RATE_LIMITS_COLLECTION)
+        .doc(GOOGLE_RATING_FETCH_LIMIT_DOC_ID);
+
+const reserveGoogleRatingFetch = async () => {
+    const db = getFirestore(FIRESTORE_DATABASE_ID);
+    const documentRef = getFetchLimitDocument();
+    const todayDateKey = getDateKey();
+
+    return db.runTransaction(async (transaction) => {
+        const documentSnapshot = await transaction.get(documentRef);
+        const limitData = documentSnapshot.exists ? documentSnapshot.data() : {};
+        const currentCount = limitData.date === todayDateKey
+            ? Number(limitData.count) || 0
+            : 0;
+
+        if (currentCount >= GOOGLE_RATING_DAILY_FETCH_LIMIT) {
+            throw new GoogleRatingDailyFetchLimitError(todayDateKey);
+        }
+
+        const nextCount = currentCount + 1;
+
+        transaction.set(
+            documentRef,
+            {
+                date: todayDateKey,
+                count: nextCount,
+                limit: GOOGLE_RATING_DAILY_FETCH_LIMIT,
+                updatedAt: new Date().toISOString(),
+            },
+            { merge: true }
+        );
+
+        return {
+            date: todayDateKey,
+            count: nextCount,
+            remaining: GOOGLE_RATING_DAILY_FETCH_LIMIT - nextCount,
+        };
+    });
+};
 
 const getGoogleLocalRating = async () => {
     const apiKey = process.env.SERP_API_KEY;
@@ -98,6 +152,11 @@ const getGoogleLocalRating = async () => {
 };
 
 const saveGoogleLocalRating = async () => {
+    if (!process.env.SERP_API_KEY) {
+        throw new Error("Missing SERP_API_KEY environment variable.");
+    }
+
+    const fetchLimit = await reserveGoogleRatingFetch();
     const data = await getGoogleLocalRating();
 
     if (!data.restaurant) {
@@ -112,6 +171,7 @@ const saveGoogleLocalRating = async () => {
         searchMetadata: data.searchMetadata,
         searchParameters: data.searchParameters,
         localResultsCount: data.localResultsCount,
+        fetchLimit,
     };
 
     await getRatingsDocument().set(record, { merge: true });
@@ -141,8 +201,10 @@ const syncGoogleLocalRatingIfNeeded = async () => {
 };
 
 module.exports = {
+    GOOGLE_RATING_DAILY_FETCH_LIMIT,
     getGoogleLocalRating,
     getStoredGoogleLocalRating,
+    reserveGoogleRatingFetch,
     saveGoogleLocalRating,
     syncGoogleLocalRatingIfNeeded,
 };

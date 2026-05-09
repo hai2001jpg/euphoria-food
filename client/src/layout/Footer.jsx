@@ -76,17 +76,16 @@ const Footer = () => {
     };
 
     return (
-        <footer
-            id="contact"
-            className="bg-surface-dark px-5 py-14 text-surface border-t border-primary/15 sm:px-8 lg:px-14 lg:py-20"
-        >
+        <footer className="bg-surface-dark px-5 py-14 text-surface border-t border-primary/15 sm:px-8 lg:px-14 lg:py-20">
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-10">
-                <div className="grid gap-10 justify-center border-b border-white/6 pb-10 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] xl:gap-16 xl:pb-16">
+                <div className="grid gap-10 justify-center border-b border-white/6 pb-10 md:grid-cols-2 
+                xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] xl:gap-16 xl:pb-16">
                     <div className="max-w-sm">
                         <button
                             type="button"
                             onClick={() => handleNavigation("#hero")}
-                            className="poppins mb-4 block cursor-pointer text-left text-xl font-extrabold tracking-[0.28em] text-surface uppercase"
+                            className="poppins mb-4 block cursor-pointer text-left text-xl font-extrabold tracking-[0.28em] 
+                            text-surface uppercase"
                         >
                             <img src="assets/euphoria-logo.png"></img>
                         </button>
@@ -102,7 +101,8 @@ const Footer = () => {
                                     <button
                                         type="button"
                                         onClick={() => handleNavigation(item.hash)}
-                                        className="cursor-pointer text-sm text-white/45 transition-colors duration-200 hover:text-surface"
+                                        className="cursor-pointer text-sm text-white/45 transition-colors duration-200 
+                                        hover:text-surface"
                                     >
                                         {item.label}
                                     </button>
