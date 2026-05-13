@@ -1,4 +1,6 @@
 import GoogleMaps from "../components/ui/GoogleMaps";
+import ContactForm from "../components/ContactForm";
+import ContactDetails from "../components/ContactDetails";
 
 function Contact() {
     return (
@@ -16,12 +18,20 @@ function Contact() {
                         Kontaktujte <em className="italic text-primary">nás</em>
                     </h2>
                 </div>
-                <div className="w-full xl:w-1/2">
-                    <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 shadow-[0_20px_80px_rgba(0,0,0,0.35)]">
-                        <div className="relative aspect-4/3 sm:aspect-16/10 lg:aspect-4/3">
-                            <GoogleMaps className="absolute inset-0" />
+                <div className="flex flex-col items-stretch gap-4 md:gap-8 md:flex-row">
+
+                    <div className="w-full md:w-1/2 md:self-stretch">
+                        <div className="h-80 overflow-hidden border border-white/10 bg-white/5 shadow-[0_20px_80px_rgba(0,0,0,0.35)] md:h-full">
+                            <div className="h-full">
+                                <GoogleMaps className="h-full" />
+                            </div>
                         </div>
                     </div>
+                    <div className="flex flex-col w-full md:w-1/2 gap-4">
+                        <ContactDetails />
+                        <ContactForm />
+                    </div>
+
                 </div>
             </div>
         </section>

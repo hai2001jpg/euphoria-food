@@ -6,9 +6,14 @@ import { menuTabs } from "@/lib/featuredMenu";
 import { useDebounce } from "@/hooks/useDebounce";
 import { fetchMenuItems } from "@/lib/menuApi";
 import { compareMenuItemIds } from "@/lib/menuSort";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 const MENU_ITEMS_PER_PAGE = 9;
+const DEFAULT_MENU_TAB = menuTabs[0]?.key || "hlavne";
+
+function getMenuTabKey(tabKey) {
+    return menuTabs.some((tab) => tab.key === tabKey) ? tabKey : DEFAULT_MENU_TAB;
+}
 
 function formatPrice(price) {
     if (typeof price === "number") {
@@ -19,11 +24,12 @@ function formatPrice(price) {
 }
 
 function Menu() {
-    const [activeTab, setActiveTab] = useState("hlavne");
+    const [searchParams, setSearchParams] = useSearchParams();
     const [currentPage, setCurrentPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState("");
     const debouncedSearchTerm = useDebounce(searchTerm, 300).trim();
     const isSearching = debouncedSearchTerm.length > 0;
+    const activeTab = getMenuTabKey(searchParams.get("category"));
     const menuQuery = useQuery({
         queryKey: ["menu", debouncedSearchTerm],
         queryFn: () => fetchMenuItems({ search: debouncedSearchTerm }),
@@ -59,7 +65,11 @@ function Menu() {
     };
 
     const handleTabChange = (tabKey) => {
-        setActiveTab(tabKey);
+        setSearchParams((params) => {
+            const nextParams = new URLSearchParams(params);
+            nextParams.set("category", tabKey);
+            return nextParams;
+        });
         setCurrentPage(1);
     };
 
@@ -99,7 +109,7 @@ function Menu() {
                             label="Hľadať v menu"
                             onChange={handleSearchChange}
                             onClear={clearSearch}
-                            placeholder="Názov položky"
+                            placeholder="Pho Bo, maki losos a viac"
                             value={searchTerm}
                         />
 
@@ -146,7 +156,8 @@ function Menu() {
                         {paginatedMenuItems.map((item) => (
                             <Link to={`/menu/${encodeURIComponent(item.id)}`}
                                 key={`${isSearching ? "search" : activeTab}-${item.id || item.name}`}
-                                className="flex min-h-64 flex-col border-b border-white/6 p-6 transition hover:bg-primary/5 sm:p-8 xl:border-r"
+                                className="flex min-h-64 flex-col border-b border-white/6 p-6 transition hover:bg-primary/5 
+                                sm:p-8 xl:border-r"
                             >
                                 {item.imageUrl && (
                                     <img

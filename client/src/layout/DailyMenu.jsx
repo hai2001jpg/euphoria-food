@@ -191,12 +191,15 @@ function DailyMenu() {
                 </p>
             )}
 
-            <div className="flex flex-col gap-3 border-t border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="font-sans text-[11px] leading-6 text-white/25">
-                    <strong className="font-semibold text-white/40">
-                        Denné menu</strong> platí iba počas obedňajších hodín <strong className="font-semibold text-white/40">10:30</strong> až <strong className="font-semibold text-white/40">14:00</strong>.
-                </p>
-            </div>
+            {!showWeekendMessage && (
+                <div className="flex flex-col gap-3 border-t border-white/10 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="font-sans text-sm leading-6 text-white/25">
+                        <strong className="font-semibold text-white/40">
+                            Denné menu</strong> platí iba počas obedňajších hodín: od <strong className="font-semibold text-white/40">10:30</strong> až <strong className="font-semibold text-white/40">14:00</strong>.
+                    </p>
+                </div>
+            )}
+
         </section>
     );
 }

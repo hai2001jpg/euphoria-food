@@ -42,6 +42,7 @@ function GoogleMaps({ className = "" }) {
 
             <div className="pointer-events-none absolute inset-0 bg-black/20" />
 
+            {/* card with place details */}
             <article className="absolute top-3 left-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-col gap-2 border border-white/10 bg-secondary/80 p-3 shadow-[0_16px_44px_rgba(0,0,0,0.32)] backdrop-blur-md sm:top-4 sm:left-4 sm:w-72">
                 <div className="flex min-w-0 flex-col gap-0.5">
                     <h3 className="truncate font-sans text-sm leading-tight font-semibold text-white">

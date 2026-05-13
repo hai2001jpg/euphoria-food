@@ -1,4 +1,4 @@
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, matchPath } from "react-router-dom";
 import Navbar from '@/layout/Navbar';
 import Home from '@/pages/Home';
 import Footer from '@/layout/Footer';
@@ -7,10 +7,12 @@ import Admin from "@/pages/admin/Admin";
 import Reviews from "@/pages/Reviews";
 import Gallery from "@/pages/Gallery";
 import MenuItemDetail from "@/pages/MenuItemDetail";
+import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 
 export default function App() {
   const location = useLocation();
   const hideNavFooter = ["/eupho-admin"].includes(location.pathname);
+  const hideFooter = Boolean(matchPath({ path: "menu/:id", end: true }, location.pathname));
 
   return (
     <>
@@ -23,7 +25,8 @@ export default function App() {
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/eupho-admin" element={<Admin />} />
       </Routes>
-      {!hideNavFooter && <Footer />}
+      {!hideNavFooter && <ScrollToTopButton />}
+      {!hideNavFooter && !hideFooter && <Footer />}
     </>
   )
 }

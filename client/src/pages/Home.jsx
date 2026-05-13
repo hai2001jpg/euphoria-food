@@ -51,6 +51,8 @@ const Home = () => {
             <Gallery />
             <Reviews />
             <Contact />
+
+            
         </main>
     )
 }
