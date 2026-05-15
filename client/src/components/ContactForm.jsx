@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { apiUrl } from "@/lib/apiUrl";
 import FieldErrorTooltip from "./ui/FieldErrorTooltip";
 
 const formSchema = z.object({
@@ -35,7 +36,7 @@ function ContactForm({ className = "" }) {
     const formValues = useWatch({ control });
 
     async function onSubmit(values) {
-        const response = await fetch("/api/send-email", {
+        const response = await fetch(apiUrl("/api/send-email"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(values),

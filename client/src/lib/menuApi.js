@@ -1,3 +1,5 @@
+import { apiUrl } from "@/lib/apiUrl";
+
 async function readJsonResponse(response) {
   const payload = await response.json().catch(() => null);
 
@@ -9,7 +11,7 @@ async function readJsonResponse(response) {
 }
 
 export async function fetchMenuItem(id) {
-  const response = await fetch(`/api/menu/${encodeURIComponent(id)}`);
+  const response = await fetch(apiUrl(`/api/menu/${encodeURIComponent(id)}`));
   return readJsonResponse(response);
 }
 
@@ -22,13 +24,13 @@ export async function fetchMenuItems({ search } = {}) {
   }
 
   const queryString = params.toString();
-  const response = await fetch(`/api/menu${queryString ? `?${queryString}` : ""}`);
+  const response = await fetch(apiUrl(`/api/menu${queryString ? `?${queryString}` : ""}`));
 
   return readJsonResponse(response);
 }
 
 export async function createMenuItem(formData, token) {
-  const response = await fetch("/api/menu", {
+  const response = await fetch(apiUrl("/api/menu"), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -40,7 +42,7 @@ export async function createMenuItem(formData, token) {
 }
 
 export async function updateMenuItem(id, formData, token) {
-  const response = await fetch(`/api/menu/${id}`, {
+  const response = await fetch(apiUrl(`/api/menu/${id}`), {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -52,7 +54,7 @@ export async function updateMenuItem(id, formData, token) {
 }
 
 export async function deleteMenuItem(id, token) {
-  const response = await fetch(`/api/menu/${id}`, {
+  const response = await fetch(apiUrl(`/api/menu/${id}`), {
     method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,

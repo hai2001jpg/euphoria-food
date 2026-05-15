@@ -1,3 +1,5 @@
+import { apiUrl } from "@/lib/apiUrl";
+
 async function readJsonResponse(response) {
   const payload = await response.json().catch(() => null);
 
@@ -9,17 +11,17 @@ async function readJsonResponse(response) {
 }
 
 export async function fetchDailyMenuByDay(day) {
-  const response = await fetch(`/api/daily-menu/${day}`);
+  const response = await fetch(apiUrl(`/api/daily-menu/${day}`));
   return readJsonResponse(response);
 }
 
 export async function fetchTodayDailyMenu() {
-  const response = await fetch("/api/daily-menu/today");
+  const response = await fetch(apiUrl("/api/daily-menu/today"));
   return readJsonResponse(response);
 }
 
 export async function updateDailyMenu(day, items, token) {
-  const response = await fetch(`/api/daily-menu/${day}`, {
+  const response = await fetch(apiUrl(`/api/daily-menu/${day}`), {
     method: "PUT",
     headers: {
       Authorization: `Bearer ${token}`,

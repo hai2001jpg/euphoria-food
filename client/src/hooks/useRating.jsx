@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { apiUrl } from "@/lib/apiUrl";
 
 const fetchGoogleLocalRating = async () => {
-    const response = await fetch("/api/google-rating/stored");
+    const response = await fetch(apiUrl("/api/google-rating/stored"));
 
     if (!response.ok) {
         const errorData = await response.json();
