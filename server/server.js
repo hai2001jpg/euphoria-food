@@ -15,6 +15,20 @@ if (process.env.FIREBASE_STORAGE_BUCKET) {
 
 admin.initializeApp(firebaseConfig);
 
+const DEFAULT_CORS_ORIGINS = [
+  "http://localhost:5173",
+  "https://demo-euphoria.onrender.com",
+];
+
+function getCorsOrigins() {
+  const configuredOrigins = (process.env.CORS_ORIGIN || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  return configuredOrigins.length > 0 ? configuredOrigins : DEFAULT_CORS_ORIGINS;
+}
+
 const googleRatingRoutes = require("./routes/googleRating");
 const googleReviewsRoutes = require("./routes/google_reviews");
 const menuRoutes = require("./routes/menu");
@@ -23,7 +37,7 @@ const { errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || ["http://localhost:5173", "https://euphoria-food-ke.sk"],
+  origin: getCorsOrigins(),
 }));
 app.use(express.json());
 
