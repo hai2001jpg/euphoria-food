@@ -7,6 +7,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { fetchMenuItems } from "@/lib/menuApi";
 import { compareMenuItemIds } from "@/lib/menuSort";
 import { Link, useSearchParams } from "react-router-dom";
+import MenuSkeletonGrid from "../components/skeletons/MenuSkeletonGrid";
 
 const MENU_ITEMS_PER_PAGE = 9;
 const DEFAULT_MENU_TAB = menuTabs[0]?.key || "hlavne";
@@ -144,9 +145,10 @@ function Menu() {
 
                 {/* menu items */}
                 {showMenuLoadingState ? (
-                    <div className="border border-white/6 px-6 py-10 text-center font-sans text-sm text-white/40">
-                        Načítavam menu...
-                    </div>
+                    <>
+                        <p className="sr-only">Načítavam menu...</p>
+                        <MenuSkeletonGrid />
+                    </>
                 ) : showEmptySearchState ? (
                     <div className="border border-white/6 px-6 py-10 text-center font-sans text-sm text-white/40">
                         Nenašli sa žiadne položky podľa zadaného názvu.
@@ -163,7 +165,10 @@ function Menu() {
                                     <img
                                         alt={item.name}
                                         className="mb-6 aspect-4/3 w-full object-cover"
+                                        height="600"
+                                        loading="lazy"
                                         src={item.imageUrl}
+                                        width="800"
                                     />
                                 )}
                                 <h3 className="poppins mb-3 text-[clamp(1.25rem,2vw,1.5rem)] text-white">

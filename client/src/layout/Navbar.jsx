@@ -153,7 +153,13 @@ const Navbar = () => {
                     }}
                     className="flex items-center"
                 >
-                    <img src="assets/euphoria-logo.png" className="h-20 w-auto object-contain"></img>
+                    <img
+                        src="/assets/euphoria-logo.png"
+                        alt="Euphoria"
+                        width="337"
+                        height="159"
+                        className="h-20 w-auto object-contain"
+                    />
                 </Link>
 
                 <div className="hidden items-center gap-12 md:flex">

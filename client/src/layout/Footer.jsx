@@ -87,7 +87,14 @@ const Footer = () => {
                             className="poppins mb-4 block cursor-pointer text-left text-xl font-extrabold tracking-[0.28em] 
                             text-surface uppercase"
                         >
-                            <img src="assets/euphoria-logo.png"></img>
+                            <img
+                                src="/assets/euphoria-logo.png"
+                                alt="Euphoria"
+                                width="337"
+                                height="159"
+                                className="h-auto w-48"
+                                loading="lazy"
+                            />
                         </button>
                     </div>
 

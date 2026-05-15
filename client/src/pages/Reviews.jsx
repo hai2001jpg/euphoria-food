@@ -1,6 +1,30 @@
 import StarRating from "@/components/ui/StarRating";
 import useReviews from "@/hooks/useReviews";
 
+function ReviewsSkeletonGrid() {
+    return (
+        <div className="grid gap-4 md:grid-cols-3" aria-hidden="true">
+            {Array.from({ length: 3 }, (_, index) => (
+                <article key={index} className="flex min-h-64 flex-col gap-4 border border-white/10 bg-white/3 p-6">
+                    <div className="flex items-center gap-4">
+                        <div className="h-12 w-12 animate-pulse rounded-full bg-white/8" />
+                        <div className="flex-1 space-y-2">
+                            <div className="h-4 w-32 animate-pulse bg-white/8" />
+                            <div className="h-3 w-24 animate-pulse bg-white/8" />
+                        </div>
+                    </div>
+                    <div className="h-4 w-28 animate-pulse bg-white/8" />
+                    <div className="mt-auto space-y-2">
+                        <div className="h-4 w-full animate-pulse bg-white/8" />
+                        <div className="h-4 w-5/6 animate-pulse bg-white/8" />
+                        <div className="h-4 w-2/3 animate-pulse bg-white/8" />
+                    </div>
+                </article>
+            ))}
+        </div>
+    );
+}
+
 function Reviews() {
     const {
         data: googleMapsReviews,
@@ -47,7 +71,10 @@ function Reviews() {
                 </div>
 
                 {isLoading && (
-                    <p className="font-sans text-sm text-white/50">Načítavam recenzie...</p>
+                    <>
+                        <p className="sr-only">Načítavam recenzie...</p>
+                        <ReviewsSkeletonGrid />
+                    </>
                 )}
 
                 {error && (
@@ -71,6 +98,9 @@ function Reviews() {
                                             src={review.user.thumbnail}
                                             alt={review.user.name}
                                             className="h-12 w-12 rounded-full object-cover"
+                                            height="48"
+                                            loading="lazy"
+                                            width="48"
                                         />
                                     )}
 

@@ -1,12 +1,12 @@
-import { Link } from "react-router-dom";
-
-function GalleryImage({ src, alt, label, className }) {
+function GalleryImage({ src, alt, label, className, height, width }) {
     return (
         <figure className={`group relative overflow-hidden bg-secondary ${className}`}>
             <img
                 src={src}
                 alt={alt}
+                height={height}
                 loading="lazy"
+                width={width}
                 className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
             />
             <figcaption className="absolute inset-x-0 bottom-0 translate-y-3 bg-linear-to-t from-black/80 
@@ -43,6 +43,8 @@ function Gallery() {
                         src="/assets/pho_ga.png"
                         alt="Pho kurací"
                         label="Pho kurací"
+                        width="675"
+                        height="845"
                         className="col-span-2 row-span-2 h-full w-full object-cover lg:col-start-1 
                         lg:col-end-3 lg:row-start-1 lg:row-end-5"
                     />
@@ -51,6 +53,8 @@ function Gallery() {
                         src="/assets/sushi.png"
                         alt="Ebi roll"
                         label="Ebi roll"
+                        width="679"
+                        height="849"
                         className="col-span-2 row-span-2 h-full w-full object-cover lg:col-start-3 
                         lg:col-end-5 lg:row-start-1 lg:row-end-3"
                     />
@@ -59,6 +63,8 @@ function Gallery() {
                         src="/assets/bun_bo_nam_bo.png"
                         alt="Bun bo nam bo"
                         label="Bun bo nam bo"
+                        width="677"
+                        height="846"
                         className="col-span-2 row-span-2 h-full w-full object-cover lg:col-start-3 
                         lg:col-end-5 lg:row-start-3 lg:row-end-7"
                     />
@@ -67,6 +73,8 @@ function Gallery() {
                         src="/assets/nem.png"
                         alt="Nem"
                         label="Nem"
+                        width="676"
+                        height="844"
                         className="col-span-2 row-span-2 h-full w-full object-cover lg:col-start-1 
                         lg:col-end-3 lg:row-start-5 lg:row-end-7"
                     />
@@ -75,6 +83,8 @@ function Gallery() {
                         src="/assets/interier.png"
                         alt="Interiér"
                         label="Interiér"
+                        width="680"
+                        height="848"
                         className="col-span-2 row-span-2 h-full w-full object-cover lg:col-start-5 lg:col-end-7 
                         lg:row-start-1 lg:row-end-5"
                     />
@@ -95,15 +105,15 @@ function Gallery() {
                             </p>
                         </div>
 
-                        <Link
-                            to="#gallery"
+                        <a
+                            href="https://www.instagram.com/euphoria.sk/"
                             className="mt-4 inline-flex w-fit items-center gap-2 bg-primary px-5 py-3 font-sans 
                             text-xs font-semibold uppercase tracking-[0.14em] text-black transition 
                             hover:bg-primary-dark lg:px-4 lg:py-2.5"
                         >
                             Zobraziť celú galériu
                             <span aria-hidden="true">→</span>
-                        </Link>
+                        </a>
                     </div>
 
                 </div>

@@ -16,7 +16,9 @@ function Stats() {
                 </div>
                 <div className="flex min-h-44 flex-col gap-3 bg-primary p-6 sm:p-8">
                     <h2 className="poppins flex items-center gap-2 text-[clamp(2rem,6vw,4rem)] leading-none font-bold">
-                        {isLoading ? "Načítavám..." : error ? "Chyba" : googleLocalRating ? googleLocalRating.restaurant.rating : "N/A"}
+                        <span className="inline-block min-w-[3ch]">
+                            {isLoading ? "..." : error ? "N/A" : googleLocalRating ? googleLocalRating.restaurant.rating : "N/A"}
+                        </span>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="16"

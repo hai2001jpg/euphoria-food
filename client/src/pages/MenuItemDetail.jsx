@@ -2,7 +2,6 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMenuItem } from "@/lib/menuApi";
 import { menuTabs } from "../lib/featuredMenu";
-import { alergens } from "../lib/utils";
 
 function formatPrice(price) {
     return `${Number(price).toFixed(2).replace(".", ",")} €`;
@@ -10,6 +9,10 @@ function formatPrice(price) {
 
 function getCategoryLabel(category) {
     return menuTabs.find((tab) => tab.key === category)?.label || category;
+}
+
+function getCategoryMenuHref(category) {
+    return `/?category=${encodeURIComponent(category)}#menu`;
 }
 
 function MenuItemDetail() {
@@ -33,8 +36,9 @@ function MenuItemDetail() {
 
     return (
         <main className="bg-secondary px-4 py-32 text-white sm:px-6 lg:px-25 h-screen">
-            <Link to="/menu" className="font-sans text-sm text-primary flex flex-row items-center gap-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-caret-left-fill" viewBox="0 0 16 16">
+            <Link to={getCategoryMenuHref(item.category)} className="font-sans text-sm text-primary flex flex-row items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                    className="bi bi-caret-left-fill" viewBox="0 0 16 16">
                     <path d="m3.86 8.753 5.482 4.796c.646.566 1.658.106 1.658-.753V3.204a1 1 0 0 0-1.659-.753l-5.48 4.796a1 1 0 0 0 0 1.506z" />
                 </svg>
                 Späť na menu
@@ -54,14 +58,14 @@ function MenuItemDetail() {
                         className="flex flex-wrap items-center gap-3 font-sans text-[0.65rem] 
                         font-semibold tracking-[0.18em] uppercase text-white/35"
                     >
-                        <Link to="/menu" className="transition hover:text-primary">
+                        <Link to="/#menu" className="transition hover:text-primary">
                             Menu
                         </Link>
                         <span aria-hidden="true" className="text-white/20">
                             /
                         </span>
                         <Link
-                            to={`/menu?category=${encodeURIComponent(item.category)}`}
+                            to={getCategoryMenuHref(item.category)}
                             className="transition hover:text-primary"
                         >
                             {getCategoryLabel(item.category)}
@@ -124,15 +128,25 @@ function MenuItemDetail() {
                         )}
                     </div>
 
-                    <div className="flex flex-col gap-0.5 mt-auto pt-4 border-t border-white/10">
-                        <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-white/40">
-                            Cena
-                        </h2>
-                        <p className="poppins text-4xl text-accent font-bold">
-                            {formatPrice(item.price)}
-                        </p>
-                    </div>
-
+                    {item.ingredients && item.ingredients.length > 0 && item.alergens && item.alergens.length > 0 ? (
+                        <div className="flex flex-col gap-0.5 mt-auto pt-4 border-t border-white/10">
+                            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-white/40">
+                                Cena
+                            </h2>
+                            <p className="poppins text-4xl text-accent font-bold">
+                                {formatPrice(item.price)}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="flex flex-col gap-0.5 mt-auto pt-4">
+                            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-white/40">
+                                Cena
+                            </h2>
+                            <p className="poppins text-4xl text-accent font-bold">
+                                {formatPrice(item.price)}
+                            </p>
+                        </div>
+                    )}
 
                 </div>
             </section>

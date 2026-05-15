@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-
 import { fetchTodayDailyMenu } from "@/lib/dailyMenuApi";
+import DailyMenuImage from "../components/ui/DailyMenuImage";
+import DailyMenuSkeleton from "../components/skeletons/DailyMenuSkeleton";
 
 function isDailyMenuAvailable(date) {
     const currentMinutes = date.getHours() * 60 + date.getMinutes();
@@ -19,52 +20,6 @@ function formatMenuPrice(item) {
     }
 
     return `${dailyMenuPrice.toFixed(2).replace(".", ",")} €`;
-}
-
-function DailyMenuImage({ item }) {
-    const images = [
-        {
-            alt: item.mainDish?.name,
-            label: "Hlavné",
-            src: item.mainDish?.imageUrl,
-        },
-        item.sideDish ? {
-            alt: item.sideDish?.name,
-            label: "Príloha",
-            src: item.sideDish?.imageUrl,
-        } : null,
-    ].filter(Boolean);
-    const hasSideDish = Boolean(item.sideDish);
-
-    return (
-        <div className={`relative grid h-36 overflow-hidden ${hasSideDish ? "grid-cols-2" : "grid-cols-1"}`}>
-            {images.map((image) => (
-                <div key={image.label} className="relative min-w-0 bg-surface-dark">
-                    {image.src ? (
-                        <img
-                            alt={image.alt}
-                            className="h-full w-full object-cover brightness-[0.82] saturate-[0.85] transition duration-500 
-                            group-hover:scale-[1.06] group-hover:brightness-100 group-hover:saturate-100"
-                            loading="lazy"
-                            src={image.src}
-                        />
-                    ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-secondary-light/40 px-3 text-center 
-                        font-sans text-md font-semibold uppercase tracking-[0.16em] text-white/35">
-                            {image.label}
-                        </div>
-                    )}
-                </div>
-            ))}
-
-            {hasSideDish && (
-                <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center border 
-                border-white/10 bg-surface-dark/90 font-sans text-lg font-semibold text-primary shadow-lg rounded-full">
-                    +
-                </div>
-            )}
-        </div>
-    );
 }
 
 function DailyMenu() {
@@ -108,15 +63,15 @@ function DailyMenu() {
                         <span className={`h-1.5 w-1.5 animate-ping rounded-full ${dailyMenuStatusDotColor}`} />
                         {dailyMenuStatus}
                     </div>
-                    {/* <p className="font-sans text-[0.6rem] font-medium uppercase tracking-[0.1em] text-white/30">
-                        10:30 – 14:00 · Hlavné jedlo + príloha
-                    </p> */}
                     <h6 className="poppins text-[0.85rem] italic text-white/25">{capitalizedToday}</h6>
                 </div>
             </div>
 
             {dailyMenuQuery.isLoading && (
-                <p className="font-sans text-sm text-white/35">Načítavam denné menu...</p>
+                <>
+                    <p className="sr-only">Načítavam denné menu...</p>
+                    <DailyMenuSkeleton />
+                </>
             )}
 
             {dailyMenuQuery.isError && (

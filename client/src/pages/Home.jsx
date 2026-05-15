@@ -25,7 +25,6 @@ const Home = () => {
                         CHUŤ VIETNAMU PRIAMO V SRDCI KOŠÍC.
                     </h1>
                     <p className="inter text-lg text-white/70 text-pretty w-full sm:max-w-3xl">
-                        Objavte autentické vietnamské chute s moderným nádychom v našom útulnom bistre v srdci Košíc.
                         Vychutnajte si čerstvé jedlá, ktoré prinášajú pravú chuť Vietnamu na Slovensko.
                     </p>
                     <div className="flex flex-row gap-8 mt-4">
@@ -52,7 +51,7 @@ const Home = () => {
             <Reviews />
             <Contact />
 
-            
+
         </main>
     )
 }
